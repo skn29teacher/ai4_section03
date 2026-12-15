@@ -150,12 +150,13 @@ async def run_local_simulation() -> None:
                 **out,
             }
         )
+        break
 
     logs_dir = Path(__file__).parent / "logs"
     logs_dir.mkdir(parents=True, exist_ok=True)
     log_path = logs_dir / "05_router_simulation.json"
     log_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\n시뮬레이션 로그 저장: {log_path}")
+    print(f"\n시뮬레이션 로그 저장: {log_path}")    
 
 
 if __name__ == "__main__":

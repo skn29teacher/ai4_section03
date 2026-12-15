@@ -1,0 +1,12 @@
+[
+  {
+    "timestamp_utc": "2026-12-15T03:38:20.770829+00:00",
+    "request_id": "REQ-01",
+    "user_query": "팀원 12명이 쓸 건데 Pro 요금제로 가면 월 비용이 얼마나 되나요?",
+    "selected_worker": "sales_worker",
+    "confidence": 0.95,
+    "routing_reason": "문의 내용이 요금제와 월 비용에 관한 것으로, 가격 및 도입 견적 관련 문의에 해당하므로 sales_worker가 적합함.",
+    "fallback_triggered": false,
+    "worker_response": "[영업팀 응답] Pro 요금제는 사용자당 월 9.9만 원입니다.  \n팀원 12명 기준 월 비용은 9.9만 원 × 12명 = 118.8만 원입니다.  \n추가 문의 있으시면 언제든 말씀해 주세요!"
+  }
+]
