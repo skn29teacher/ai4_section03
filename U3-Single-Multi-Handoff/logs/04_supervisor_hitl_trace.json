@@ -1,0 +1,18 @@
+{
+  "user_request": "주문번호 ORD-2026-1001 Pro 요금제 결제 건을 중복 결제 사유로 전액 환불해 주세요.",
+  "interrupted": true,
+  "interrupt_payload": {
+    "action": "execute_refund",
+    "order_id": "ORD-2026-1001",
+    "amount_krw": 99000,
+    "reason": "중복 결제 환불 요청",
+    "message": "주문 ORD-2026-1001에 대해 99,000원 환불을 승인하시겠습니까?"
+  },
+  "human_decision": {
+    "approved": true,
+    "reviewer": "관리자(이규영)",
+    "comment": "중복 결제 확인 완료, 전액 환불 승인"
+  },
+  "final_answer": "주문번호 ORD-2026-1001 Pro 요금제 결제 건에 대해 중복 결제 사유로 전액 환불이 승인되어 처리 완료되었습니다. 추가로 궁금한 점 있으시면 언제든 문의해 주세요. 감사합니다.",
+  "order_final_status": "refunded"
+}

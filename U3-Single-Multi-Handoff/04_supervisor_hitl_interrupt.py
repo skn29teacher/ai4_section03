@@ -12,7 +12,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command, interrupt
 
-load_dotenv(Path(__file__).with_name(".env"), override=True)
+load_dotenv()
 
 ORDERS_DB: dict[str, dict[str, object]] = {
     "ORD-2026-1001": {"customer": "홍길동", "plan": "Pro", "amount_krw": 99000, "status": "paid"},
