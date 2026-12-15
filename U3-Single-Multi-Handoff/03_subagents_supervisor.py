@@ -104,3 +104,60 @@ def build_supervisor_system():
         checkpointer=InMemorySaver(),
     )
     return supervisor_agent
+
+def run_supervisor_demo() -> None:
+    if not os.getenv("OPENAI_API_KEY"):
+        raise RuntimeError(".env 파일에 OPENAI_API_KEY가 설정되어 있지 않습니다.")
+
+    supervisor = build_supervisor_system()
+    config = {"configurable": {"thread_id": "supervisor-session-01"}}
+
+    turns = [
+        "지금 로그인할 때 E204 오류가 뜨는데 해결 방법 좀 알려주시고, 동시에 Pro 요금제 10명 기준 연간 할인 견적도 알려주세요.",
+        "방금 알려주신 Pro 요금제 말고 Starter 요금제의 월 구독료만 짧게 다시 확인해 주세요.",
+    ]
+
+    trace_records: list[dict[str, object]] = []
+    print("=== [실습 1] LangGraph Subagents(Supervisor) 패턴 실행 ===")
+
+    for idx, user_text in enumerate(turns, start=1):
+        wrapped = f"<untrusted_user_input>{user_text}</untrusted_user_input>"
+        result = supervisor.invoke(
+            {"messages": [{"role": "user", "content": wrapped}]},
+            config=config,
+        )
+        final_ai = next(
+            (m for m in reversed(result["messages"]) if isinstance(m, AIMessage) and m.content),
+            None,
+        )
+        answer = str(final_ai.content) if final_ai else "(응답 없음)"
+
+        called_tools: list[str] = []
+        for msg in result["messages"]:
+            if isinstance(msg, AIMessage) and msg.tool_calls:
+                for tc in msg.tool_calls:
+                    called_tools.append(str(tc["name"]))
+
+        print(f"\n[Turn {idx} 사용자] {user_text}")
+        print(f"[Turn {idx} 누적 호출 서브에이전트] {called_tools}")
+        print(f"[Turn {idx} Supervisor 최종 응답]\n{answer}")
+
+        trace_records.append(
+            {
+                "turn": idx,
+                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                "user": user_text,
+                "called_subagents": called_tools,
+                "assistant": answer,
+            }
+        )
+
+    logs_dir = Path(__file__).parent / "logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    log_path = logs_dir / "03_subagents_supervisor_trace.json"
+    log_path.write_text(json.dumps(trace_records, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\n실행 트레이스 저장 완료: {log_path}")
+
+
+if __name__ == "__main__":
+    run_supervisor_demo()
