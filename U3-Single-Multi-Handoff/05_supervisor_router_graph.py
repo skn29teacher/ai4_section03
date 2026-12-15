@@ -114,3 +114,49 @@ def build_supervisor_router_graph():
         builder.add_edge(worker, END)
 
     return builder.compile()    
+
+async def run_local_simulation() -> None:
+    if not os.getenv("OPENAI_API_KEY"):
+        raise RuntimeError(".env 파일에 OPENAI_API_KEY가 비어 있습니다.")
+
+    graph = build_supervisor_router_graph()
+    sample_queries = [
+        ("REQ-01", "팀원 12명이 쓸 건데 Pro 요금제로 가면 월 비용이 얼마나 되나요?"),
+        ("REQ-02", "아침부터 SSO 로그인할 때 E204 오류가 뜨면서 화면이 안 넘어갑니다."),
+        ("REQ-03", "어제 카드가 두 번 결제됐어요. 주문번호 ORD-2026-1001 환불 부탁합니다."),
+        ("REQ-04", "안녕하세요, 혹시 점심시간에 사무실 방문해도 되나요?"),
+    ]
+
+    results: list[dict[str, object]] = []
+    print("=== [실습 1] Supervisor 라우팅 시뮬레이션 ===")
+    for req_id, query in sample_queries:
+        out = await graph.ainvoke(
+            {
+                "request_id": req_id,
+                "user_query": query,
+                "selected_worker": "",
+                "confidence": 0.0,
+                "routing_reason": "",
+                "fallback_triggered": False,
+                "worker_response": "",
+            }
+        )
+        print(f"\n[{req_id}] {query}")
+        print(f"  -> 배정: {out['selected_worker']} (확신도: {out['confidence']}, 사유: {out['routing_reason']})")
+        print(f"  -> 답변: {out['worker_response']}")
+        results.append(
+            {
+                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                **out,
+            }
+        )
+
+    logs_dir = Path(__file__).parent / "logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    log_path = logs_dir / "05_router_simulation.json"
+    log_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\n시뮬레이션 로그 저장: {log_path}")
+
+
+if __name__ == "__main__":
+    asyncio.run(run_local_simulation())    
