@@ -75,3 +75,13 @@ def run_baseline_demo() -> None:
         "쿠키를 지워도 계속 안 돼요. dev@example.com 으로 기술 티켓 좀 열어주세요.",
         "그리고 팀원이 늘어서 Pro 요금제 가격도 같이 알고 싶어요.",
     ]
+
+    log_records : list[dict[str,str]] = []
+    for idx, user_text in  enumerate(turns,start=1):
+        wrapped_input = f"<untrusted_user_input>{user_text}</untrusted_user_input>"
+        result = agent.invoke(
+            {"messages":[{'role':'user','content':wrapped_input}]},
+            config=config
+        )
+        print(result)
+        break
