@@ -86,6 +86,14 @@ def run_baseline_demo() -> None:
         final_ai = next(
             (m for m in reversed(result['messages']) if isinstance(m, AIMessage) and m.content)
         )
+        answer = final_ai.content if final_ai else "(응답없음)"
+        print(f"\n[Turn {idx} 사용자] {user_text}")
+        print(f"\n[Turn {idx} 단일 에이전트] {answer}")
+        log_records.append({'turn':idx, "user":user_text, 'assistent':answer})
+    logs_dir = Path(__file__).parent / 'logs'
+    logs_dir.mkdir(parents=True,exist_ok=True)
+    log_path = logs_dir / "01_single_agent_trace.json"
+    log_path.write_text(json.dumps(log_records,ensure_ascii=False,indent=2), encoding='utf-8')
 
 if __name__=="__main__":
     run_baseline_demo()
