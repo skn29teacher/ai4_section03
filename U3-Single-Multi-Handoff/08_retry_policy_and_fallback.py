@@ -4,6 +4,9 @@ from typing_extensions import TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import RetryPolicy
 
+# 외부 API나 LLM 서버가 일시적으로 끊겼을 때 RetryPolicy가 어떻게 자동 
+# 재시도하는지, 그리고 최대 시도 횟수를 넘겨 끝내 실패했을 때 
+# 서비스가 통째로 죽지 않도록 안전한 대체 응답(Fallback)으로 돌리는 방법
 
 class ApiCallState(TypedDict):
     query: str
