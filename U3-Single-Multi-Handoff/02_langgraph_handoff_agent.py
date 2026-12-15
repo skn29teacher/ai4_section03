@@ -14,6 +14,8 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command
 from typing_extensions import NotRequired
 
+load_dotenv()
+
 AgentName = Literal["triage_agent", "sales_agent", "support_agent"]
 MAX_HANDOFFS_PER_RUN = 4
 
