@@ -66,3 +66,12 @@ def build_single_agent():
         system_prompt=system_prompt,
         checkpointer=InMemorySaver(),
     )
+
+def run_baseline_demo() -> None:
+    agent = build_single_agent()
+    config = {"configurable": {"thread_id":"single-agent-session-01"}}
+    turns = [
+        "로그인할 때 E204 오류가 뜨는데 어떻게 해결하나요?",
+        "쿠키를 지워도 계속 안 돼요. dev@example.com 으로 기술 티켓 좀 열어주세요.",
+        "그리고 팀원이 늘어서 Pro 요금제 가격도 같이 알고 싶어요.",
+    ]
