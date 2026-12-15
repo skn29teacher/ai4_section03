@@ -1,4 +1,4 @@
-#  고객사 안내 이메일 초안을 쓰는 writer와, 
+# 고객사 안내 이메일 초안을 쓰는 writer와, 
 # 4가지 필수 조건(인사말, 핵심 일정, 담당자 연락처, 200자 이내 간결한 문체)을 
 # 채점하는 reviewer를 연결합니다.
 # 의도적으로 첫 번째 작성(revision_count == 1)에서는 
@@ -19,7 +19,7 @@ from langgraph.types import Command, RetryPolicy
 from pydantic import BaseModel, Field
 from typing_extensions import TypedDict
 
-load_dotenv(Path(__file__).with_name(".env"), override=True)
+load_dotenv(override=True)
 
 PASS_SCORE = 85
 MAX_REVISIONS = 3
