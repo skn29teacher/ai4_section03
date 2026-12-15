@@ -78,10 +78,14 @@ def run_baseline_demo() -> None:
 
     log_records : list[dict[str,str]] = []
     for idx, user_text in  enumerate(turns,start=1):
-        wrapped_input = f"<untrusted_user_input>{user_text}</untrusted_user_input>"
+        wrapped_input = f"<untrusted_user_input>{user_text}</untrusted_user_input>"        
         result = agent.invoke(
             {"messages":[{'role':'user','content':wrapped_input}]},
             config=config
         )
-        print(result)
-        break
+        final_ai = next(
+            (m for m in reversed(result['messages']) if isinstance(m, AIMessage) and m.content)
+        )
+
+if __name__=="__main__":
+    run_baseline_demo()
