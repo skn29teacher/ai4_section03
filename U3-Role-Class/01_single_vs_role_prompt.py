@@ -45,4 +45,29 @@ def run_comparison()->None:
         "빠진 점이 없는지 즈즈로 검수해서 한 번에 답하라. \n"
         f"<untrusted_user_input>{topic}</untrusted_user_input>"
     )
+    single_res = llm.invoke([HumanMessage(content=single_prompt)])
+    print(" === 단일 프롬프트 결과 === ")
+    print(str(single_res.content).strip())
+    # 2.역활 분리 방식(Researcher -> Writer)
+    reacher_spec =  RoleSpec(
+        name = "산업 리서치(Researcher)",
+        goal = "주제의 핵심 도입 효과와 실무 리스크를 사실 중심으로 정리한다",
+        constraints=[
+            '근거 없는 구체적 퍼센트(%)나 출처 불명 통계를 지어내지 않는다',
+            '미사여구 없이 핵심 항목만 간결하게 적는다',
+            'AI 가 많이 사용하는 상투적 표현이나 직역 그리고 한자표현은 절대 사용하지 않는다'
+        ],
+        output_format="도입효과 3줄 + 주의점 3줄 목록",
+    )
+    writer_spec = RoleSpec(
+        name = "비지니스 라이터(Writer)",
+        goal = "리서처가 넘긴 자료만 바탕으로 경영진이 1분 안에 읽는 보고서를 쓴다",
+        constraints=[
+            '리서치 자료에 없는 새로운 사실을 사용하지 않는다',
+            '자연스러운 한국어 5문장 이내로 요약한다',
+            'AI 가 많이 사용하는 상투적 표현이나 직역 그리고 한자표현은 절대 사용하지 않는다'
+        ],
+        output_format="제목 1줄 + 본문 1단락",
+    )
     
+
