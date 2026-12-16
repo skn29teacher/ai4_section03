@@ -85,8 +85,7 @@ class VoCReviewerAgent:
                     )
                 ),
             ]
-        )
-        print(llm_res)
+        )        
         final_score = max(0, llm_res.score - 10 * len(rule_issues))
         passed = final_score >= self.pass_score and not llm_res.hallucination and not rule_issues
         return ReviewCard(
