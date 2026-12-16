@@ -17,7 +17,7 @@ class ResearchBrief(BaseModel):
 class ResearcherAgent:
     '''참고 문서만 근거로 구조화 리서치 노트를 출력'''
     def __init__(self,llm:ChatOpenAI)->None:
-        self.structed_llm = llm.with_structured_output(ResearchBrief)
+        self.structured_llm = llm.with_structured_output(ResearchBrief)
         self.system_prompt = (
             "너는 근거 중심으로 자료를 정리하는 전문 리서처다.\n"
             "- 반드시 <untrusted_source_docs> 안에 적힌 사실만 추출하라.\n"
