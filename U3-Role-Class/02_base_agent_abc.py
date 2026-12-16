@@ -74,3 +74,14 @@ class SummeryWriteAgent(BaseRoleAgent):
             "아래 조사 메모나 근거로 4문장 이내의 사내 안내 초안을 자연스러운 한국어로 써라\n"
             f"[조사 메모]\n{notes}"
         )
+
+def main() -> None:
+    llm = ChatOpenAI(model=os.getenv('OPENAI_MODEL'))
+    # researcher = BriefResearchAgent .....
+    # writer = SummeryWriteAgent ....
+
+    # r_res = researcher.run(....)
+    # w_res = writer.run(......)
+
+if __name__=="__main__":
+    main()
