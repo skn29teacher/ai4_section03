@@ -102,29 +102,28 @@ def main() -> None:
         raise RuntimeError(".env 파일에 OPENAI_API_KEY가 비어 있습니다.")
 
     reviews = load_real_low_star_reviews(limit=8)    
-    print("=== 실제 네이버 쇼핑 불만 리뷰 샘플 (상위 3건 미리보기) ===")
-    print(reviews)
-    # for item in reviews[:3]:
-    #     print(" ", item)
+    print("=== 실제 네이버 쇼핑 불만 리뷰 샘플 (상위 3건 미리보기) ===")    
+    for item in reviews[:3]:
+        print(" ", item)
 
-    # llm = ChatOpenAI(model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"), temperature=0)
-    # reviewer = VoCReviewerAgent(llm=llm)
+    llm = ChatOpenAI(model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"), temperature=0)
+    reviewer = VoCReviewerAgent(llm=llm)
 
-    # # 테스트 초안 2개: 하나는 번역투+과장, 하나는 담백한 요약
-    # bad_draft = (
-    #     "결론적으로 이번 리뷰 분석을 통해 배송과 품질 불만이 확인됐으며 "
-    #     "다음 달 반품률이 90% 급증할 예정입니다."
-    # )
-    # good_draft = (
-    #     "별점 1~2점 고객 리뷰를 모아 보니 배송 지연, 상품 불량, 기대와 다른 마감 품질에 대한 불만이 반복됩니다. "
-    #     "출고 전 검수 기준을 강화하고 배송 지연 시 사전 안내 문자를 보내는 개선이 시급합니다."
-    # )
+    # 테스트 초안 2개: 하나는 번역투+과장, 하나는 담백한 요약
+    bad_draft = (
+        "결론적으로 이번 리뷰 분석을 통해 배송과 품질 불만이 확인됐으며 "
+        "다음 달 반품률이 90% 급증할 예정입니다."
+    )
+    good_draft = (
+        "별점 1~2점 고객 리뷰를 모아 보니 배송 지연, 상품 불량, 기대와 다른 마감 품질에 대한 불만이 반복됩니다. "
+        "출고 전 검수 기준을 강화하고 배송 지연 시 사전 안내 문자를 보내는 개선이 시급합니다."
+    )
 
-    # for name, text in (("과장+번역투 초안", bad_draft), ("담백한 초안", good_draft)):
-    #     card = reviewer.review(reviews, text)
-    #     print(f"\n[{name}] 통과={card.passed} | 점수={card.final_score} | 환각={card.hallucination}")
-    #     print(f"  규칙 지적: {card.rule_issues}")
-    #     print(f"  피드백: {card.feedback}")
+    for name, text in (("과장+번역투 초안", bad_draft), ("담백한 초안", good_draft)):
+        card = reviewer.review(reviews, text)
+        print(f"\n[{name}] 통과={card.passed} | 점수={card.final_score} | 환각={card.hallucination}")
+        print(f"  규칙 지적: {card.rule_issues}")
+        print(f"  피드백: {card.feedback}")
 
 
 if __name__ == "__main__":
