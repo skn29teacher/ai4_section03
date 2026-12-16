@@ -50,4 +50,15 @@ def main()->None:
     # 문서에 없는 '2분기 예산 한도'를 일부러 질문에 넣어 open_questions로 분리되는지 확인합니다.
     topic = "고객문의 자동화 파일럿 성과와 2분기 확대 시 확인 사항 (2분기 예산 한도 포함)"
     brief =  reseacher.research(topic=topic,source_docs=sample_docs)
-    
+    print("=== 조사결과 ===")
+    print(f"주제 : {brief.topic}")
+    print(f"확신도 : {brief.confidence}")
+    print(f"핵심사실 : ")
+    for item in brief.key_findings:
+        print(f" - {item}")
+    print(f"근거 : ")
+    for item in brief.evidence_quotes:
+            print(f" - {item}")
+    print(f"추가로 확인이 필요한 사항들 : ")
+    for item in brief.open_questions:
+                print(f" - {item}")
