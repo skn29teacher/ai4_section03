@@ -127,8 +127,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-
-if __name__=="__main__":
-     load_real_low_star_reviews()
