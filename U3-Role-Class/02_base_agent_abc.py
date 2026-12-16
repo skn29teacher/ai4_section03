@@ -48,7 +48,7 @@ class BaseRoleAgent(ABC):
         started = time.perf_counter()
         messages =[
             SystemMessage(content=self.build_system_prompt()),
-            HumanMessage(content=self.build_user_prompt())
+            HumanMessage(content=self.build_user_prompt(payload))
         ]
         reply = self.llm.invoke(messages)
         elapsed = round(time.perf_counter() - started, 2)
