@@ -62,3 +62,6 @@ def main()->None:
     print(f"추가로 확인이 필요한 사항들 : ")
     for item in brief.open_questions:
                 print(f" - {item}")
+
+if __name__ == "__main__":
+      main()
