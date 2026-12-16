@@ -62,7 +62,7 @@ class VoCResearcher:
         joined = "\n".join(f"- {r}" for r in task.reviews)
         return self.llm.invoke(
             [
-                SystemMessage(content="너는 쇼핑몰 VoC 리서처다. 고객 리뷰에서만 핵심 불만 3가지와 대표 인용구를 뽑아라."),
+                SystemMessage(content="너는 쇼핑몰 VoC 리서처다. 고객 리뷰에서만 핵심 내용 3가지와 대표 인용구를 뽑아라."),
                 HumanMessage(content=f"<untrusted_source_docs>\n{joined}\n</untrusted_source_docs>"),
             ]
         )
@@ -102,7 +102,7 @@ class VoCReviewer:
             [
                 SystemMessage(
                     content=(
-                        "너는 VoC 보고서 리뷰어다. 리서처가 뽑은 불만 3가지와 구체적 개선 행동이 모두 들어가야 85점 이상을 줘라."
+                        "너는 VoC 보고서 리뷰어다. 리서처가 뽑은 내용 3가지와 구체적 개선 및 발전방향 모두 들어가야 85점 이상을 줘라."
                     )
                 ),
                 HumanMessage(
@@ -134,7 +134,7 @@ class VoCOrchestrator:
     def execute(self, task: VoCTask) -> dict[str, object]:
         print(f"=== [{task.task_id}] {task.target_team} VoC 분석 파이프라인 시작 ===")
         brief = self.researcher.run(task)
-        print("[1. 리서처 핵심 불만]", brief.top_issues)
+        print("[1. 리서처 핵심 내용]", brief.top_issues)
 
         history: list[dict[str, object]] = []
         feedback = ""
@@ -179,7 +179,7 @@ def main() -> None:
         raise RuntimeError(".env 파일에 OPENAI_API_KEY가 비어 있습니다.")
 
     # [참여 미션 1] target_scores를 ("5",)로 바꾸면 긍정 리뷰 칭찬 포인트 분석으로 바뀝니다!
-    reviews = fetch_shopping_reviews(target_scores=("1", "2"), limit=12)
+    reviews = fetch_shopping_reviews(target_scores=("1", "2"), limit=12)    
 
     base_llm = ChatOpenAI(model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"), temperature=0)
     write_llm = ChatOpenAI(model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"), temperature=0.2)
@@ -193,7 +193,7 @@ def main() -> None:
     # [참여 미션 2] target_team을 "물류배송팀"이나 "상품기획팀"으로 바꿔 보고서 톤 변화를 확인해 보세요!
     task = VoCTask(
         task_id="VOC-2026-01",
-        target_team="상품품질팀",
+        target_team="물류배송팀",
         reviews=reviews,
         pass_score=85,
         max_revisions=3,
