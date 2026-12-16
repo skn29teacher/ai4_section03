@@ -38,3 +38,16 @@ class ResearcherAgent:
             ]
         )
         return brief
+
+def main()->None:
+    llm = ChatOpenAI(model=os.getenv("OPENAI_MODEL"))
+    reseacher = ResearcherAgent(llm=llm)
+    sample_docs = [
+        "2026년 1분기 고객문의 자동화 파일럿에서 1차 응답 대기 시간이 평균 18분에서 4분으로 줄었다.",
+        "자동 분류 정확도는 91.4%였으나, 복합 환불 문의에서는 담당자 검수가 필수였다.",
+        "월간 API 운영비는 120만 원 수준으로 기존 외주 인력 보조비보다 약 35% 절감됐다.",
+    ]
+    # 문서에 없는 '2분기 예산 한도'를 일부러 질문에 넣어 open_questions로 분리되는지 확인합니다.
+    topic = "고객문의 자동화 파일럿 성과와 2분기 확대 시 확인 사항 (2분기 예산 한도 포함)"
+    brief =  reseacher.research(topic=topic,source_docs=sample_docs)
+    
