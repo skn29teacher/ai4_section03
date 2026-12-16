@@ -34,7 +34,7 @@ def load_real_low_star_reviews(limit:int = 8) -> list[str]:
         score_str, text =  parts
         if score_str in ("1","2") and len(text) >= 20:
             reviews.append(f'[별점 {score_str}점] {text}')
-        if len(limit) >= limit:
+        if len(text) >= limit:
             break
     return reviews
 
@@ -54,7 +54,8 @@ class VoCReviewerAgent:
     '''실제 고객 리뷰 요약보고서를 규칙 + llm 검수'''    
     BANNED_WORDS = ("를 통해", "을 통해","결론적으로","시사하는 바")
     def __init__(self,llm:ChatOpenAI, pass_score: int=85, max_chars:int = 300) ->None:
-        self.llm = llm; self.pass_score = pass_score; self.max_chars = max_chars
+        self.checker = llm.with_structured_output(LLMCheck); 
+        self.pass_score = pass_score; self.max_chars = max_chars
 
     def _rule_check(self, draft:str)->list[str]:
         issues : list[str] = []
@@ -85,6 +86,7 @@ class VoCReviewerAgent:
                 ),
             ]
         )
+        print(llm_res)
         final_score = max(0, llm_res.score - 10 * len(rule_issues))
         passed = final_score >= self.pass_score and not llm_res.hallucination and not rule_issues
         return ReviewCard(
