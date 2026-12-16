@@ -69,5 +69,26 @@ def run_comparison()->None:
         ],
         output_format="제목 1줄 + 본문 1단락",
     )
-    
+    reseach_out =  llm.invoke(
+        [
+            SystemMessage(content=reacher_spec.render_system_prompt()),
+            HumanMessage(content=f"<untrusted_user_input>{topic}</untrusted_user_input>")
+        ]
+    )
+    notes = str(reseach_out.content).strip()
+
+    writer_out =  llm.invoke(
+        [
+            SystemMessage(content=writer_spec.render_system_prompt()),
+            HumanMessage(content=f'[리서처 자료]\n{notes}')
+        ]
+    )
+
+    print(" 역활 분리설계 researcher 산출물 ")
+    print(notes)
+    print(" 역활 분리설계 최종 writer 산출물 ")
+    print(str(writer_out.content).strip())
+
+if __name__ == "__main__":
+    run_comparison()
 
