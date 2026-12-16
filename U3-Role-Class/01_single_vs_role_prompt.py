@@ -84,6 +84,7 @@ def run_comparison()->None:
         ]
     )
 
+    print(" \n\n=== 역활 분리설계 프롬프트 === ")
     print(" 역활 분리설계 researcher 산출물 ")
     print(notes)
     print(" 역활 분리설계 최종 writer 산출물 ")
