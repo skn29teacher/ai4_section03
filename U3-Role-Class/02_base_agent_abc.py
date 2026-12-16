@@ -67,7 +67,7 @@ class BriefResearchAgent(BaseRoleAgent):
             f"조사 주제 : <untrusted_user_input>{topic}</unstrusted_user_input>\n"
             "핵심 포인트 3가지를 번호 목록으로 간결하게 정리해줘"
         )
-class SummeryWriteAgent(BaseRoleAgent):
+class SummaryWriteAgent(BaseRoleAgent):
     def build_user_prompt(self, payload:dict[str, Any])->str:
         notes = str(payload['notes'])
         return (
@@ -77,11 +77,30 @@ class SummeryWriteAgent(BaseRoleAgent):
 
 def main() -> None:
     llm = ChatOpenAI(model=os.getenv('OPENAI_MODEL'))
-    # researcher = BriefResearchAgent .....
-    # writer = SummeryWriteAgent ....
+    researcher = BriefResearchAgent(
+        spec=RoleSpec(
+            name="Researcher",
+            goal="주제의 핵심 배경과 체크포인트를 사실 위주로 간추린다.",
+            constraints=["근거 없는 수치를 지어내지 않는다.", "짧은 한국어 문장으로 적는다."],
+            output_format="번호 목록 3개",
+        ),
+        llm=llm,
+    )
+    writer = SummaryWriteAgent(
+        spec=RoleSpec(
+            name="Writer",
+            goal="조사 메모를 임직원이 바로 이해하는 공지 문구로 다듬는다.",
+            constraints=["메모에 없는 사실을 덧붙이지 않는다.", "자연스러운 우리말로 쓴다."],
+            output_format="제목 1줄 + 본문 1단락",
+        ),
+        llm=llm,
+    )
 
-    # r_res = researcher.run(....)
-    # w_res = writer.run(......)
+    r_res = researcher.run({"topic": "사내 생성형 AI 보안 가이드라인 준수 수칙", "audience": "전 직원"})
+    print(f"\n[{r_res.role_name} | {r_res.elapsed_sec}초]\n{r_res.content}")
+
+    w_res = writer.run({"notes": r_res.content})
+    print(f"\n[{w_res.role_name} | {w_res.elapsed_sec}초]\n{w_res.content}")
 
 if __name__=="__main__":
     main()
