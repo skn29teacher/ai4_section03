@@ -1,0 +1,173 @@
+{
+  "timestamp_utc": "2026-12-17T07:21:45.625276+00:00",
+  "total_count": 20,
+  "avg_confidence": 0.617,
+  "fallback_count": 12,
+  "team_distribution": {
+    "delivery_team": 3,
+    "general_team": 12,
+    "quality_team": 5
+  },
+  "results": [
+    {
+      "request_id": "SHOP-002",
+      "selected_team": "delivery_team",
+      "confidence": 0.9,
+      "routing_reason": "택배가 지정된 장소가 아닌 다른 곳에 놓여 배송 문제로 판단됨",
+      "fallback_triggered": false,
+      "worker_response": "[배송·포장팀] 불편을 드려 죄송합니다. 송장 번호를 알려주시면 배송 위치를 확인하고, 앞으로는 안전한 완충 포장과 정확한 배송 안내를 강화하겠습니다."
+    },
+    {
+      "request_id": "SHOP-003",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "칭찬과 긍정적인 구매 경험을 표현하고 있으나 바느질에 대한 약간의 불만도 포함되어 있어 의도가 명확하지 않음. (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 좋은 후기 남겨주셔서 감사합니다! 바느질 부분에 대해 더 자세히 알려주시면 개선에 큰 도움이 될 것 같습니다. 앞으로도 만족하실 수 있도록 최선을 다하겠습니다."
+    },
+    {
+      "request_id": "SHOP-004",
+      "selected_team": "delivery_team",
+      "confidence": 0.85,
+      "routing_reason": "상품이 누락되어 배송에 문제가 있었고, 배송 지연에 대한 불만이 포함되어 있어 배송팀으로 분배하는 것이 적절합니다.",
+      "fallback_triggered": false,
+      "worker_response": "[배송·포장팀] 불편을 드려 죄송합니다. 송장과 배송 내역을 다시 한번 꼼꼼히 확인하여 누락된 상품을 신속히 보내드리겠습니다. 앞으로 완충 포장과 배송 과정을 개선해 이런 일이 없도록 하겠습니다."
+    },
+    {
+      "request_id": "SHOP-005",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "고객이 상품에 대해 긍정적인 의견을 주셨고, 특별한 문의나 불만 사항이 없어 일반 문의로 분류하는 것이 적절합니다. (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 민트색상을 예쁘게 봐주셔서 감사합니다! 옆 손잡이도 다양하게 활용하실 수 있어 많은 분들이 좋아하세요. 혹시 제품 관련해 더 궁금한 점 있으시면 언제든 말씀해 주세요!"
+    },
+    {
+      "request_id": "SHOP-006",
+      "selected_team": "quality_team",
+      "confidence": 0.7,
+      "routing_reason": "상품 사용 중 불편함과 코팅 문제를 언급하여 품질 관련 문제로 판단됨",
+      "fallback_triggered": false,
+      "worker_response": "[상품품질팀] 불편을 드려 죄송합니다. 해당 불량 건에 대해 철저히 확인하고, 앞으로 코팅 품질과 검수 기준을 강화하여 개선하겠습니다. 소중한 의견 감사드립니다."
+    },
+    {
+      "request_id": "SHOP-007",
+      "selected_team": "delivery_team",
+      "confidence": 0.9,
+      "routing_reason": "주문 후 배송이 10일 이상 지연되었고, 고객이 연락이 되지 않는 점에 대해 불만을 표현하고 있어 배송 지연 문제로 판단됩니다.",
+      "fallback_triggered": false,
+      "worker_response": "[배송·포장팀] 불편을 드려 죄송합니다. 송장 번호로 배송 추적을 확인해 드리며, 앞으로 완충 포장도 더욱 꼼꼼히 개선하겠습니다. 문의 사항은 언제든지 연락 주시면 신속히 대응하겠습니다."
+    },
+    {
+      "request_id": "SHOP-008",
+      "selected_team": "quality_team",
+      "confidence": 0.8,
+      "routing_reason": "주문한 상품의 크기가 맞지 않는다는 불만이므로 품질팀에서 처리하는 것이 적절합니다.",
+      "fallback_triggered": false,
+      "worker_response": "[상품품질팀] 불편을 드려 죄송합니다. 이번 불량 건에 대해 철저히 확인하고, 검수 기준을 강화하여 같은 문제가 재발하지 않도록 개선하겠습니다. 앞으로 더 나은 품질로 보답하겠습니다."
+    },
+    {
+      "request_id": "SHOP-009",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "보풀 문제는 상품 품질과 관련 있을 수 있으나, 상황 설명이 명확하지 않아 확신이 낮음 (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 문의해 주셔서 감사합니다. 보폴이 언제부터 나오지 않는지, 그리고 사용 중인 기기나 환경을 알려주시면 더 정확히 확인해 드리겠습니다."
+    },
+    {
+      "request_id": "SHOP-010",
+      "selected_team": "quality_team",
+      "confidence": 0.8,
+      "routing_reason": "상품의 사이즈와 밴딩 부분의 불편함에 대한 불만이므로 품질 관련 문제로 판단됩니다.",
+      "fallback_triggered": false,
+      "worker_response": "[상품품질팀] 불편을 드려 죄송합니다. 고객님의 의견을 바탕으로 밴딩 부분의 신축성과 사이즈 검수 기준을 강화하여 품질 개선에 최선을 다하겠습니다. 앞으로 더 편안한 착용감을 제공할 수 있도록 노력하겠습니다."
+    },
+    {
+      "request_id": "SHOP-011",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "상품에 대한 긍정적인 평가로 보이며, 구체적인 불만이나 요청이 없어 일반 문의팀으로 분류하는 것이 적절합니다. (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 소중한 후기 정말 감사합니다! 앞으로도 만족하실 수 있도록 최선을 다하겠습니다. 혹시 더 궁금한 점 있으시면 언제든 말씀해 주세요."
+    },
+    {
+      "request_id": "SHOP-012",
+      "selected_team": "quality_team",
+      "confidence": 0.7,
+      "routing_reason": "상품 색상에 대한 불만으로 보이며, 이는 품질 관련 문제로 판단됩니다.",
+      "fallback_triggered": false,
+      "worker_response": "[상품품질팀] 불편을 드려 죄송합니다. 색상 차이 문제를 확인하여 검수 기준을 강화하고 개선 조치를 진행하겠습니다. 앞으로 더 정확한 색상 전달을 위해 노력하겠습니다."
+    },
+    {
+      "request_id": "SHOP-013",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "상품의 색상과 품질에 대한 불만으로 보이나, 명확한 불량인지 확실하지 않아 중간 정도의 확신을 둠 (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 소중한 의견 감사합니다. 혹시 사용하신 제품명이나 구입처를 알려주시면 더 정확한 안내에 도움이 될 것 같습니다. 언제든지 문의 주세요!"
+    },
+    {
+      "request_id": "SHOP-014",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "문의 내용이 명확하지 않아 의도를 파악하기 어렵습니다. 일반 문의 부서로 분배하는 것이 적절합니다. (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 문의해 주셔서 감사합니다. 말씀하신 내용을 좀 더 자세히 알려주시면 정확히 도와드리겠습니다. 추가 정보를 부탁드립니다."
+    },
+    {
+      "request_id": "SHOP-015",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "사용자가 상품에 대해 긍정적인 평가를 했으나 구체적인 문의나 요청이 없어 일반 문의로 분류했습니다. (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 좋은 후기 남겨주셔서 감사합니다! 사용하신 제품명을 알려주시면 더욱 정확한 안내를 드릴 수 있습니다. 추가로 궁금한 점 있으시면 언제든지 문의해 주세요."
+    },
+    {
+      "request_id": "SHOP-016",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "사용자가 제품에 대해 긍정적인 평가를 했으나 구체적인 문의나 요청이 없어 일반 문의 부서로 분류함 (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 좋은 후기 남겨주셔서 감사합니다! 불멍하시면서 즐거운 시간 보내시길 바랍니다. 혹시 제품 관련해 궁금한 점 있으시면 언제든 문의해 주세요."
+    },
+    {
+      "request_id": "SHOP-017",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "문의 내용이 칭찬에 가까우며, 구체적인 문제나 요청이 없어 일반 문의 부서로 분배하는 것이 적절함 (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 좋은 향에 대해 긍정적인 말씀 감사드립니다. 혹시 어떤 제품을 말씀하시는지 알려주시면 더 정확한 안내를 도와드리겠습니다."
+    },
+    {
+      "request_id": "SHOP-019",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "상품에 대해 이상하다는 표현이 있어 품질팀으로 분배하되, 구체적인 불량 내용이 없어 확신도가 중간 수준임 (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 소중한 의견 감사드립니다. 어떤 부분이 이상한지 조금 더 자세히 알려주시면 빠르게 확인해 도와드리겠습니다."
+    },
+    {
+      "request_id": "SHOP-020",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "고객이 구매 후 상품을 가게에 달아놓았다는 긍정적인 언급으로, 칭찬이나 단순 후기 성격이 강해 일반 문의 부서로 분류함. (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 구매해 주셔서 감사합니다! 가게에 잘 어울린다니 저희도 기쁩니다. 혹시 제품 관련하여 궁금한 점이나 도움이 필요하시면 언제든 말씀해 주세요."
+    },
+    {
+      "request_id": "SHOP-021",
+      "selected_team": "general_team",
+      "confidence": 0.5,
+      "routing_reason": "사용자가 바퀴 고정 문제를 언급하며 상품 성능에 대한 불만을 표현하고 있어 품질팀으로 분배하는 것이 적절하지만, 불만의 정도가 명확하지 않아 중간 정도의 확신을 둠. (확신도 0.50 < 0.65, 일반안내 전환)",
+      "fallback_triggered": true,
+      "worker_response": "[일반안내팀] 소중한 의견 감사합니다. 바퀴 고정 기능에 대해 좀 더 자세히 알려주시면 개선에 큰 도움이 될 것 같습니다. 추가로 궁금한 점 있으시면 언제든 문의해 주세요!"
+    },
+    {
+      "request_id": "SHOP-022",
+      "selected_team": "quality_team",
+      "confidence": 0.7,
+      "routing_reason": "상품의 세정력과 관련된 불만으로 판단되어 품질팀에 배분하는 것이 적절합니다.",
+      "fallback_triggered": false,
+      "worker_response": "[상품품질팀] 불편을 드려 죄송합니다. 해당 문제를 확인하여 검수 기준을 강화하고 품질 개선 조치를 신속히 진행하겠습니다. 앞으로 더 나은 제품으로 보답하겠습니다."
+    }
+  ]
+}
