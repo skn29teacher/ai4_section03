@@ -51,6 +51,7 @@ def build_supervisor_graph():
                 SystemMessage(
                     content=(
                         "너는 이커머스 고객 문의를 부서별로 분배하는 Supervisor다.\n"
+                        "한글로출력하고 ai 스러운 상투적인 표현이나 직역 한자표현등을 사용하지 않는 자연스러운 패턴을 적용한다"
                         "- delivery_team: 배송 지연, 택배 분실, 포장 파손\n"
                         "- quality_team: 상품 불량, 마감·크기·성능 불만\n"
                         "- cs_refund_team: 환불, 반품, 교환, 결제 취소\n"
