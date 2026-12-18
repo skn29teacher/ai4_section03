@@ -74,19 +74,19 @@ class Labels(BaseModel):
     critical: list[int]
 
     def unpack(self, size: int) -> list[list[str]]:
+        """검증된 코드를 입력 순서로 반환한다. 빈 목록은 재분류 대상이며 NONE과 구별한다."""
         rows = [[] for _ in range(size)]
         for code, numbers in self.model_dump().items():
-            if len(numbers) != len(set(numbers)):
-                raise ValueError(f"{code} 배열에 중복 번호가 있습니다.")
-            for no in numbers:
+            # 같은 코드 안에서 번호가 반복되어도 해당 리뷰에는 한 번만 적용한다.
+            for no in set(numbers):
                 if not 1 <= no <= size:
                     raise ValueError(f"범위를 벗어난 번호 {no}")
                 rows[no - 1].append(code)
-        for no, codes in enumerate(rows, 1):
+        for codes in rows:
             if codes == ["NONE"]:
                 continue
             if "NONE" in codes or not any(code in ISSUES for code in codes):
-                raise ValueError(f"{no}번의 분류가 누락되었거나 서로 모순됩니다.")
+                codes.clear()
         return rows
 
 
@@ -211,22 +211,38 @@ class Model:
             await asyncio.sleep(0)
             return [["NONE"] for _ in rows]
         body = "\n".join(f"{n}\t{r.text}" for n, r in enumerate(rows, 1))
+        reason = "번호 누락 또는 코드 충돌"
         try:
             raw = await self.ask("분류", CLASSIFY, body, 4000, Labels, size)
             try:
-                return Labels.model_validate_json(raw).unpack(len(rows))
+                answers = Labels.model_validate_json(raw).unpack(len(rows))
             except ValueError as exc:
-                raise IncompleteOutput("리뷰 번호 또는 응답 형식 오류") from exc
+                raise IncompleteOutput("JSON 형식 또는 리뷰 번호 범위 오류") from exc
         except IncompleteOutput as exc:
-            if len(rows) == 1 or depth == 3:
-                raise RuntimeError(f"원본 {rows[0].line}행부터 분류 검증 실패") from exc
-            # 잘림이나 번호 누락은 작은 입력으로 재요청한다.
-            mid = len(rows) // 2
-            answers = []
-            for half in (rows[:mid], rows[mid:]):
-                estimate = self.overhead + sum(self.tokens(r.text) + 5 for r in half)
-                answers.extend(await self.classify(half, estimate, depth + 1))
+            # 형식이나 번호 범위가 잘못되면 행 대응을 신뢰할 수 없다.
+            reason = str(exc)
+            answers = [[] for _ in rows]
+
+        missing = [i for i, codes in enumerate(answers) if not codes]
+        if not missing:
             return answers
+        if depth >= 3:
+            lines = ", ".join(str(rows[i].line) for i in missing[:10])
+            raise RuntimeError(
+                f"분류 검증 실패 · {reason} · 원본 행 번호 {lines} (총 {len(missing)}건). "
+                "재실행 시 --chunk-size를 줄여 보세요."
+            )
+
+        # 재요청 번호는 다시 1부터 시작하므로 원래 청크의 위치에 결과를 복원한다.
+        width = min(len(missing), (len(rows) + 1) // 2)
+        for start in range(0, len(missing), width):
+            indices = missing[start:start + width]
+            retry_rows = [rows[i] for i in indices]
+            estimate = self.overhead + sum(self.tokens(r.text) + 5 for r in retry_rows)
+            retry_codes = await self.classify(retry_rows, estimate, depth + 1)
+            for i, codes in zip(indices, retry_codes, strict=True):
+                answers[i] = codes
+        return answers
 
 
 class Statistics:

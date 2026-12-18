@@ -35,12 +35,10 @@ def load_low_star_reviews(limit: int = 15) -> list[str]:
             "[별점 1] 제품 마감이 엉망이라 바로 환불 신청했어요.",
         ]
     rows: list[str] = []
-    for line in data_path.read_text(encoding="utf-8").splitlines():
+    for line in data_path.read_text(encoding="utf-8").splitlines()[10000:limit+10000]:
         parts = line.split("\t", maxsplit=1)
         if len(parts) == 2 and parts[0].strip() in ("1", "2") and len(parts[1].strip()) >= 18:
-            rows.append(f"[별점 {parts[0].strip()}] {parts[1].strip()}")
-        if len(rows) >= limit:
-            break
+            rows.append(f"[별점 {parts[0].strip()}] {parts[1].strip()}")        
     return rows
 
 
@@ -100,7 +98,7 @@ async def main() -> None:
     if not os.getenv("OPENAI_API_KEY"):
         raise RuntimeError(".env 파일에 OPENAI_API_KEY가 비어 있습니다.")
 
-    reviews = load_low_star_reviews(limit=200000)
+    reviews = load_low_star_reviews(limit=10000)
     graph = build_collab_graph()
 
     started = time.perf_counter()
