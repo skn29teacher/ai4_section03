@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import operator
 import urllib.request
 from pathlib import Path
 from typing_extensions import TypedDict
 
 from langgraph.errors import InvalidUpdateError
 from langgraph.graph import END, START, StateGraph
-from typing import Annotated
 
 SHOPPING_URL = "https://raw.githubusercontent.com/bab2min/corpus/master/sentiment/naver_shopping.txt"
 
@@ -33,8 +31,7 @@ def load_shopping_reviews(limit: int = 6) -> list[str]:
 class BrokenState(TypedDict):
     reviews: list[str]
     # [참여 미션] 2교시에서 이 줄을 Annotated[list[str], operator.add]로 바꾸기 전 오류를 먼저 확인하세요.
-    # findings: list[str]
-    findings: Annotated[list[str], operator.add]
+    findings: list[str]
 
 
 def build_conflicting_graph():
@@ -54,9 +51,6 @@ def build_conflicting_graph():
     builder.add_edge(START, "quality_node")
     builder.add_edge("delivery_node", END)
     builder.add_edge("quality_node", END)
-    # builder.add_edge(START, "delivery_node")
-    # builder.add_edge("delivery_node", "quality_node")
-    # builder.add_edge("quality_node", END)
     return builder.compile()
 
 
