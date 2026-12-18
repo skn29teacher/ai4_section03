@@ -93,7 +93,7 @@ def main() -> None:
 
     # [참여 미션] chunk_size를 6 -> 4 또는 8로 바꾸고 동적으로 생성되는 작업자 수가 바뀌는지 확인하세요.
     out = graph.invoke(
-        {"all_reviews": reviews, "chunk_size": 6, "chunk_reports": [], "final_summary": ""}
+        {"all_reviews": reviews, "chunk_size": 12, "chunk_reports": [], "final_summary": ""}
     )
     print("\n=== [5교시] Send 동적 Map-Reduce 결과 ===")
     print(out["final_summary"])
