@@ -11,19 +11,28 @@ def merge_findings(
     left: list[dict[str, object]],
     right: list[dict[str, object]],
 ) -> list[dict[str, object]]:
-    """id 기준으로 중복을 제거하고 priority 오름차순으로 정렬하는 커스텀 리듀서."""
+    """같은 id에서는 확신도가 가장 높은 항목을 남기고 priority, id 순으로 정렬한다."""
+    def rank(item: dict[str, object]) -> tuple[float, int, str, str]:
+        # 작은 튜플을 선택하므로 확신도에만 음수를 붙인다.
+        return (
+            -float(item.get("confidence", 0.0)),
+            int(item["priority"]),
+            str(item.get("team", "")),
+            str(item.get("summary", "")),
+        )
+
     by_id: dict[str, dict[str, object]] = {}
-    for item in left:
-        by_id[str(item["id"])] = item
-    for item in right:
-        by_id[str(item["id"])] = item
+    for item in left + right:
+        key = str(item["id"])
+        if key not in by_id or rank(item) < rank(by_id[key]):
+            by_id[key] = item
 
     # [참여 미션] 정렬 기준에 reverse=True를 넣어 우선순위가 뒤집히는지 확인해 보세요.
     return sorted(by_id.values(), key=lambda x: (int(x["priority"]), str(x["id"])))
 
-
+import operator
 class OrderedState(TypedDict):
-    findings: Annotated[list[dict[str, object]], merge_findings]
+    findings: Annotated[list[dict[str, object]],merge_findings ]
 
 
 def build_ordered_graph():
@@ -32,7 +41,10 @@ def build_ordered_graph():
         return {
             "findings": [
                 {"id": "ISSUE-Q1", "priority": 1, "team": "상품품질팀", "summary": "마감 불량 다수"},
-                {"id": "ISSUE-DUP", "priority": 2, "team": "공통", "summary": "포장 파손으로 인한 오염"},
+                {
+                    "id": "ISSUE-DUP", "priority": 2, "team": "상품품질팀",
+                    "summary": "포장 파손으로 인한 오염", "confidence": 0.95,
+                },
             ]
         }
 
@@ -41,7 +53,10 @@ def build_ordered_graph():
         return {
             "findings": [
                 {"id": "ISSUE-D1", "priority": 2, "team": "배송·포장팀", "summary": "송장 등록 후 지연"},
-                {"id": "ISSUE-DUP", "priority": 2, "team": "공통", "summary": "포장 파손으로 인한 오염"},
+                {
+                    "id": "ISSUE-DUP", "priority": 2, "team": "배송·포장팀",
+                    "summary": "포장 파손으로 인한 오염", "confidence": 0.70,
+                },
             ]
         }
 
@@ -72,9 +87,11 @@ def main() -> None:
     for row in out["findings"]:
         print(f"  [우선순위 {row['priority']}] ({row['id']}) {row['team']}: {row['summary']}")
 
-    ids = [str(r["id"]) for r in out["findings"]]
+    ids = [row["id"] for row in out["findings"]]
     assert ids == ["ISSUE-Q1", "ISSUE-D1", "ISSUE-DUP", "ISSUE-G1"], f"예상과 다른 순서: {ids}"
-    print("\n검증 통과: 가장 늦게 끝난 quality_node가 1번에 배치되고, 중복 ID가 1건만 남았습니다.")
+    chosen = next(row for row in out["findings"] if row["id"] == "ISSUE-DUP")
+    assert chosen["confidence"] == 0.95
+    print(f"ISSUE-DUP 채택: {chosen['team']} / 확신도 {chosen['confidence']}")
 
 
 if __name__ == "__main__":
