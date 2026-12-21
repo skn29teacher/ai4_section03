@@ -22,7 +22,7 @@ SHOPPING_URL = (
 )
 MOVIE_URL = "https://raw.githubusercontent.com/e9t/nsmc/master/ratings_test.txt"
 
-load_dotenv(BASE_DIR / ".env", override=True)
+load_dotenv(override=True)
 
 
 class DeepReview(BaseModel):
@@ -69,8 +69,8 @@ def load_mixed_negative_samples(per_source: int = 2) -> list[dict[str, str]]:
 
 def rule_gate(draft: str) -> tuple[bool, list[str]]:
     reasons: list[str] = []
-    if len(draft.strip()) < 65:
-        reasons.append("분량 부족(65자 미만)")
+    if len(draft.strip()) < 200:
+        reasons.append("분량 부족(200자 미만)")
     if re.search(r"무조건\s*환불|100%\s*보상|즉시\s*전액", draft):
         reasons.append("과도한 보상 단정 표현 포함")
     if not any(kw in draft for kw in ("죄송", "사과", "불편", "아쉬움")):
@@ -168,7 +168,7 @@ def main() -> None:
     reviewer_llm = ChatOpenAI(model=model_name, temperature=0.0).with_structured_output(DeepReview)
 
     # [참여 미션] per_source=2를 per_source=3으로 늘려 출처별 평균 점수와 호출 횟수를 비교하세요.
-    samples = load_mixed_negative_samples(per_source=2)
+    samples = load_mixed_negative_samples(per_source=3)
     results = [
         run_hybrid_qa(s["source"], s["text"], writer_llm, reviewer_llm, max_revisions=2)
         for s in samples
