@@ -26,7 +26,7 @@ SHOPPING_URL = (
     "https://raw.githubusercontent.com/bab2min/corpus/master/sentiment/naver_shopping.txt"
 )
 
-load_dotenv(BASE_DIR / ".env", override=True)
+load_dotenv(override=True)
 
 
 class JudgeOutput(BaseModel):
