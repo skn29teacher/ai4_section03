@@ -76,7 +76,9 @@ def human_review_node(state: EscalationState) -> dict[str, object]:
         "draft": state["draft"],
         "feedback": state["feedback"],
     }
+    print('인터럽트전==========')
     decision = interrupt(payload)
+    print('인터럽트후==========')
     edited_text = str(decision).strip()
     msg = f"[사람 검토 완료] 최종 문안 확정 ({len(edited_text)}자)"
     print(msg)

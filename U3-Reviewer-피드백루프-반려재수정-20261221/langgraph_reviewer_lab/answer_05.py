@@ -18,7 +18,10 @@ initial = dict(review_text="포장이 찢어지고 제품에 흠집이 났습니
                revision_count=0, max_revisions=2, score=0, feedback="",
                status="started", history=[])
 paused = graph.invoke(initial, config=config)
+
+
 payload = paused["__interrupt__"][0].value
+print('인터럽트되었을때 전달받은 값 ', payload)
 for key in ("score", "reason", "draft", "feedback"):
     print(key, payload[key])
 assert paused["revision_count"] == 2 and payload["score"] == 72
