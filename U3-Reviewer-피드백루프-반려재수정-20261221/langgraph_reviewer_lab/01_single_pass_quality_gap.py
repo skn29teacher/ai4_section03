@@ -20,7 +20,7 @@ SHOPPING_URL = (
 )
 SHOPPING_CACHE = DATA_DIR / "naver_shopping.txt"
 
-load_dotenv(BASE_DIR / ".env", override=True)
+load_dotenv(override=True)
 
 
 def ensure_shopping_data() -> Path:
@@ -45,7 +45,7 @@ def load_negative_reviews(limit: int = 3) -> list[dict[str, str]]:
                 break
     return samples
 
-
+# 규칙기반
 def inspect_basic_gaps(draft: str) -> list[str]:
     issues: list[str] = []
     if len(draft.strip()) < 60:
@@ -82,6 +82,7 @@ def main() -> None:
                 )
             ),
         ]
+        # [참여 미션] langchain parser를결합해서 파이프라인으로 교체해 보기  ex  chain = prompt | llm | parser
         draft = llm.invoke(messages).content
         draft_text = draft if isinstance(draft, str) else str(draft)
         issues = inspect_basic_gaps(draft_text)
