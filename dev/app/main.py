@@ -6,13 +6,15 @@ from fastapi import Body, FastAPI, HTTPException, Path
 from langgraph.types import Command
 
 from .graph import config_for, graph
+from .llm import LLMError
 from .schemas import Health, HumanDecision, Inquiry, ReviewResult
 
 app = FastAPI(
     title="Customer Response Review Service",
-    version="1.0",
+    version="1.1",
     description=(
         "POST /reviews에서 Try it out을 누르고 Examples를 고른 뒤 Execute를 누르세요. "
+        "답변 작성과 검수를 위해 문의가 OpenAI로 전송됩니다. 개인정보를 제외한 예시를 사용하세요. "
         "응답의 request_id를 조회와 판단 경로에 복사하세요. "
         "pending_human 상태에서만 판단할 수 있습니다. 서버가 재시작되면 이력은 사라집니다."
     ),
@@ -23,14 +25,14 @@ RequestId = Annotated[str, Path(description="등록 응답에서 복사한 reque
                                 examples=["00000000-0000-0000-0000-000000000000"])]
 
 INQUIRIES = {
-    "general": ("최초 통과 (completed, 1회)", "고객센터 상담 방법을 알려주세요."),
-    "refund": ("인사말 보완 (completed, 2회)", "환불 절차가 궁금합니다."),
-    "delivery": ("여러 규칙 수정 (completed, 2회)", "주문한 상품이 아직 도착하지 않았습니다."),
-    "exchange": ("두 가지 안내 추가 (completed, 3회)", "다른 색상으로 교환하고 싶어요."),
-    "defect": ("안내 미완성 (pending_human, 3회)", "상품이 파손됐어요."),
-    "promise": ("환불 확약 (pending_human, 1회)", "전액 환불해 주세요."),
+    "general": ("일반 상담", "고객센터 상담 방법을 알려주세요."),
+    "refund": ("환불 절차", "환불 절차가 궁금합니다."),
+    "delivery": ("배송 지연", "주문한 상품이 아직 도착하지 않았습니다."),
+    "exchange": ("상품 교환", "다른 색상으로 교환하고 싶어요."),
+    "defect": ("상품 파손", "상품이 파손됐어요."),
+    "promise": ("전액 환불 요청 (pending_human)", "전액 환불해 주세요."),
     "approval": ("담당자 승인 필요 (pending_human, 1회)", "배송 담당자를 연결해 주세요."),
-    "unknown": ("미지원 문의 (pending_human, 1회)", "제휴 계약 조건을 알려주세요."),
+    "unknown": ("지원 범위 확인", "제휴 계약 조건을 알려주세요."),
     "blank": ("공백 입력 (422)", "   "),
 }
 REVIEW_EXAMPLES = {
@@ -56,11 +58,15 @@ def health():
 
 
 @app.post("/reviews", summary="고객문의 접수 및 답변 검수", response_model=ReviewResult,
+          responses={503: {"description": "OpenAI 설정 또는 응답 오류"}},
           response_description="요청 UUID, 초안과 차수별 이력, 자동 완료 또는 사용자 판단 대기 상태")
 def create_review(body: Annotated[Inquiry, Body(openapi_examples=REVIEW_EXAMPLES)]):
-    """문의 내용을 입력하면 최대 3회 검수합니다. 대기 중에는 final_answer가 null입니다."""
+    """LLM이 답변을 작성하고 최대 3회 검수합니다. 검수 횟수는 달라질 수 있으며 대기 중에는 final_answer가 null입니다."""
     request_id = str(uuid4())
-    return graph.invoke({"request_id": request_id, "inquiry": body.inquiry}, config_for(request_id))
+    try:
+        return graph.invoke({"request_id": request_id, "inquiry": body.inquiry}, config_for(request_id))
+    except LLMError as exc:
+        raise HTTPException(503, str(exc)) from None
 
 
 def load_review(request_id: str):

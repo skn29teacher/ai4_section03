@@ -48,7 +48,7 @@ class ReviewStep(TypedDict):
 class ReviewResult(BaseModel):
     request_id: str = Field(description="조회 및 판단에 사용하는 요청 UUID")
     inquiry: str = Field(description="접수된 고객문의")
-    category: Category = Field(description="키워드로 분류한 문의 유형")
+    category: Category = Field(description="작성자가 고객문의에서 분류한 문의 유형")
     status: Status = Field(description="자동 완료, 판단 대기, 승인, 직접 수정 승인 또는 반려")
     original_answer: str = Field(description="최초 초안")
     current_answer: str = Field(description="마지막 자동 검수 대상")

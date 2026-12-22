@@ -1,16 +1,15 @@
 from langgraph.types import interrupt
 
-from .mock_llm import classify, mock_rewriter, mock_writer
-from .rules import RULES, rule_reviewer
+from .llm import review_answer, rewrite_answer, write_answer
+from .rules import RULES
 from .schemas import NextNode, ReviewStep, Violation
 from .state import MAX_REVIEW_COUNT, ReviewState
 
 
 def writer(state: ReviewState):
-    category = classify(state["inquiry"])
-    answer = mock_writer(state["inquiry"], category)
+    draft = write_answer(state["inquiry"])
     return {
-        "category": category, "original_answer": answer, "current_answer": answer,
+        "category": draft.category, "original_answer": draft.answer, "current_answer": draft.answer,
         "review_count": 0, "review_history": [], "human_decision": None, "final_answer": None,
     }
 
@@ -30,11 +29,7 @@ def next_node(violations: list[Violation], count: int) -> NextNode:
 def reviewer(state: ReviewState):
     count = state["review_count"] + 1
     answer = state["current_answer"]
-    issues = rule_reviewer(state["inquiry"], state["category"], answer)
-    # 외부 검수기에서 미등록 코드가 들어오면 자동 수정 표시를 신뢰하지 않는다.
-    for issue in issues:
-        if issue["rule_id"] not in RULES:
-            issue["auto_fixable"] = False
+    issues = review_answer(state["inquiry"], state["category"], answer)
     target = next_node(issues, count)
     step = ReviewStep(review_count=count, answer=answer, passed=not issues,
                       violations=issues, revised_answer=None, next_node=target)
@@ -47,7 +42,9 @@ def reviewer(state: ReviewState):
 
 
 def rewriter(state: ReviewState):
-    answer = mock_rewriter(state["current_answer"], state["category"], state["violations"])
+    answer = rewrite_answer(
+        state["inquiry"], state["category"], state["current_answer"], state["violations"]
+    )
     history = state["review_history"]
     updated = {**history[-1], "revised_answer": answer}
     return {"current_answer": answer, "review_history": [*history[:-1], updated]}
