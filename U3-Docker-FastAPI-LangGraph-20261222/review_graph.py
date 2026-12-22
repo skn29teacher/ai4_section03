@@ -20,6 +20,7 @@ def inspect(state: State):
         issues.append("문의 경로")
     if "무조건 환불" in text:
         issues.append("보상 단정")
+        
     if not any(word in state["review"] for word in ("배송", "파손")):
         issues.append("담당자 확인")
     attempt = state["attempt"] + 1
