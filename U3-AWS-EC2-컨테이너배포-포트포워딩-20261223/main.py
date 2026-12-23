@@ -71,7 +71,7 @@ def create_ssh_tunnel():
 
     # SSH 명령어 구성
     command = [
-        "ssh",
+        r"C:\Windows\System32\OpenSSH\ssh.exe",
 
         # 원격 명령어 실행 없이 터널만 생성
         "-N",
