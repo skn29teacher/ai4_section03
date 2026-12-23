@@ -27,10 +27,11 @@ load_dotenv()
 USE_SSH = os.getenv("USE_SSH", 'false').lower() == 'true'
 
 # EC2 SSH 접속 정보
-SSH_HOST = os.environ["SSH_HOST"]
-SSH_PORT = int(os.environ["SSH_PORT"])
-SSH_USER = os.environ["SSH_USER"]
-SSH_KEY_PATH = os.environ["SSH_KEY_PATH"]
+if USE_SSH:
+    SSH_HOST = os.environ["SSH_HOST"]
+    SSH_PORT = int(os.environ["SSH_PORT"])
+    SSH_USER = os.environ["SSH_USER"]
+    SSH_KEY_PATH = os.environ["SSH_KEY_PATH"]
 
 
 # AWS RDS PostgreSQL 접속 정보
