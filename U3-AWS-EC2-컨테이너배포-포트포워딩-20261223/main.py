@@ -23,6 +23,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 load_dotenv()
 
+# 실행환경 구분
+USE_SSH = os.getenv("USE_SSH", 'false').lower() == 'true'
 
 # EC2 SSH 접속 정보
 SSH_HOST = os.environ["SSH_HOST"]
@@ -173,14 +175,19 @@ def close_ssh_tunnel(process):
 # ============================================================
 
 def get_connection():
-
-    return psycopg.connect(
-
-        # SSH 터널이 열려 있는 로컬 주소
-        host="127.0.0.1",
-
-        # SSH 로컬 포트
-        port=LOCAL_PORT,
+    # 로컬실행시 ssh 터널 사용
+    if USE_SSH:
+        host = "127.0.0.1"
+        port = LOCAL_PORT
+    # EC2 실행시 RDS 직접 연결
+    else:
+        host = PGHOST
+        port = PGPORT
+    
+    
+    return psycopg.connect(        
+        host=host,        
+        port=port,
 
         # RDS 데이터베이스 정보
         dbname=PGDATABASE,
