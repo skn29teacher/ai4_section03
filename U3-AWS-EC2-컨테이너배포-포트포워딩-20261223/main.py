@@ -216,9 +216,14 @@ async def lifespan(app: FastAPI):
     print("FastAPI 서버 시작")
 
     # SSH 터널 생성
-    tunnel = create_ssh_tunnel()
-
+    tunnel = None
     try:
+        # 실행환경에따라서 연결방식 결정
+        if USE_SSH:
+            print("로컬 환경 - SSH 터널 연결")
+            tunnel = create_ssh_tunnel()
+        else:
+            print("EC2 환경 - RDS 직접 연결")
 
         # RDS 연결 확인
         with get_connection() as db:
@@ -258,9 +263,9 @@ async def lifespan(app: FastAPI):
         yield
 
     finally:
-
-        # FastAPI 종료 시 SSH 터널 종료
-        close_ssh_tunnel(tunnel)
+        if tunnel is not None:
+            # FastAPI 종료 시 SSH 터널 종료
+            close_ssh_tunnel(tunnel)
 
         print("FastAPI 서버 종료")
 
