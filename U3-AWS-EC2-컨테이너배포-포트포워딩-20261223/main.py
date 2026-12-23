@@ -388,7 +388,7 @@ def root():
 
     return {
         "service": "AWS RDS CRUD API",
-        "connection": "EC2 SSH Tunnel"
+        "connection": "SSH Tunnel" if USE_SSH else "RDS Direct"
     }
 
 
@@ -412,7 +412,7 @@ def health():
 
     return {
         "database": "ok",
-        "connection": "SSH Tunnel",
+        "connection": "SSH Tunnel" if USE_SSH else "RDS Direct",
         "info": result
     }
 
