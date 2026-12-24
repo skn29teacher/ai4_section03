@@ -1,3 +1,7 @@
+# EC2에 업로드한후
+# uvicorn api:app --host 0.0.0.0 --reload
+# 접속 : [public id]:8000/docs
+
 from database import get_resource
 from storage import read_s3_resource
 from fastapi import FastAPI, HTTPException
