@@ -24,6 +24,7 @@ def get_resources_by_id(id:int):
 
     result = read_s3_resource(resource)
     return {
+        "resource" : resource,
          "file_size" : result["file_size"],
          "content_type" : result["content_type"],
          "last_modified" : result["last_modified"],
