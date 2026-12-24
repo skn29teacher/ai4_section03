@@ -3,12 +3,13 @@ from datetime import datetime
 
 import psycopg
 from fastapi import HTTPException, Path, FastAPI
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from botocore.exceptions import ClientError, BotoCoreError
 
 from database import get_resource
 from storage import read_s3_resource
-from fastapi.responses import PlainTextResponse
+
 
 # 1. RDS 리소스 응답 모델
 class ResourceInfo(BaseModel):
@@ -32,7 +33,55 @@ class ResourceResponse(BaseModel):
     content_type: str
     last_modified: datetime
 
-app = FastAPI()
+app = FastAPI(docs_url=None)
+
+
+@app.get("/docs", include_in_schema=False, response_class=HTMLResponse)
+def swagger_docs():
+    # 복사·다운로드용 JSON은 유지하고 화면에 표시하는 content만 줄바꿈한다.
+    return r"""
+    <!doctype html>
+    <html lang="ko">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>FastAPI - Swagger UI</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css">
+    </head>
+    <body>
+        <div id="swagger-ui"></div>
+        <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js"></script>
+        <script>
+        function displayResource(text) {
+            if (typeof text !== "string" || !text.includes('"content": ')) return text;
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch {
+                return text;
+            }
+            if (!data?.resource || typeof data.content !== "string" ||
+                !/[\r\n]/.test(data.content)) return text;
+
+            const field = '"content": ' + JSON.stringify(data.content);
+            return text.replace(field, () => '"content": "' + data.content + '"');
+        }
+
+        SwaggerUIBundle({
+            url: "./openapi.json",
+            dom_id: "#swagger-ui",
+            deepLinking: true,
+            plugins: [() => ({
+                wrapComponents: {
+                    SyntaxHighlighter: (Original, system) => props =>
+                        system.React.createElement(Original, props, displayResource(props.children))
+                }
+            })]
+        });
+        </script>
+    </body>
+    </html>
+    """
 
 # 3. 기존 리소스 조회 API 수정
 @app.get(
