@@ -8,7 +8,7 @@ from botocore.exceptions import ClientError, BotoCoreError
 
 from database import get_resource
 from storage import read_s3_resource
-
+from fastapi.responses import PlainTextResponse
 
 # 1. RDS 리소스 응답 모델
 class ResourceInfo(BaseModel):
