@@ -22,4 +22,5 @@ def get_resources_by_id(id:int):
     if resource is None:
         raise HTTPException(status_code=404, detail="해당 리소스가 존재하지 않습니다.")
 
+    
     return resource
