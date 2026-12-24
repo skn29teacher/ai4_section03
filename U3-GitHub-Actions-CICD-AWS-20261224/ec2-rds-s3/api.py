@@ -2,7 +2,7 @@
 from datetime import datetime
 
 import psycopg
-from fastapi import HTTPException, Path
+from fastapi import HTTPException, Path, FastAPI
 from pydantic import BaseModel
 from botocore.exceptions import ClientError, BotoCoreError
 
@@ -32,6 +32,7 @@ class ResourceResponse(BaseModel):
     content_type: str
     last_modified: datetime
 
+app = FastAPI()
 
 # 3. 기존 리소스 조회 API 수정
 @app.get(
