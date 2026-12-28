@@ -60,7 +60,7 @@ pre{background:#112844;color:#9bf2df;padding:16px;overflow:auto;border-radius:8p
 <section class="card record"><div class="row"><h2>관리자 알림과 예매 내역</h2><small>최근 80건</small></div><div id="events"></div></section>
 </main>
 <dialog id="logs"><div class="row"><h2 id="logTitle"></h2><button onclick="$('logs').close()">닫기</button></div><pre id="lines"></pre><small>Docker 로그 최근 30줄 · 3초마다 새로 고침</small></dialog>
-<dialog id="end"><h2>실습을 끝낼까요?</h2><p>예매 서버 두 대와 이번 실습에서 팔린 표의 기록을 지웁니다. Docker 이미지는 그대로 남습니다.</p><div class="row"><button onclick="$('end').close()">계속하기</button><button onclick="finish()">끝내기</button></div></dialog>
+<dialog id="end"><h2>실습을 끝낼까요?</h2><p>예매 서버 두 대, PostgreSQL 컨테이너와 이번 실습에서 팔린 표의 기록을 지웁니다. Docker 이미지는 그대로 남습니다.</p><div class="row"><button onclick="$('end').close()">계속하기</button><button onclick="finish()">끝내기</button></div></dialog>
 <script>
 const TOKEN="__TOKEN__";
 const $=id=>document.getElementById(id);

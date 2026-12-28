@@ -16,7 +16,13 @@ PORT = 18681
 NAMES = {"main": "ticket40-main", "backup": "ticket40-backup"}
 KOREAN = {"main": "주 서버", "backup": "백업 서버"}
 SESSION = secrets.token_hex(6)
-VOLUME = "ticket40-" + SESSION
+NETWORK = "ticket40-net-" + SESSION
+POSTGRES_NAME = "ticket40-postgres"
+POSTGRES_VOLUME = "ticket40-pg-" + SESSION
+POSTGRES_DB = "ticket"
+POSTGRES_USER = "ticket"
+POSTGRES_PASSWORD = secrets.token_hex(16)
+POSTGRES_IMAGE = ""
 KEY, TOKEN = secrets.token_hex(20), secrets.token_hex(20)
 ids, ports = {}, {}
 states = dict.fromkeys(NAMES, "created")
@@ -48,6 +54,7 @@ def log(text, level="info"):
 
 # 미리 만든 이미지만 사용한다. Python은 이미지를 빌드하거나 내려받지 않는다.
 def check_setup():
+    global POSTGRES_IMAGE
     if not HTML.is_file():
         raise SystemExit("ticket.py와 같은 폴더에 dashboard.html이 있어야 합니다.")
     try:
@@ -61,16 +68,42 @@ def check_setup():
         lesson = ""
     if lesson != "manual-v2":
         raise SystemExit(f"예매 이미지가 없습니다. 먼저 TicketManual 폴더에서 실행하세요.\ndocker build -t {IMAGE} .")
-    for name in NAMES.values():
+    images = docker("image","ls","postgres","--format","{{.Repository}}:{{.Tag}}").splitlines()
+    POSTGRES_IMAGE = next((image for image in images if image and image != "<none>:<none>"), "")
+    if not POSTGRES_IMAGE:
+        raise SystemExit("로컬 PostgreSQL 이미지가 없습니다. docker image ls postgres로 기존 이미지를 확인하세요.")
+    for name in (*NAMES.values(), POSTGRES_NAME):
         if docker("ps", "-aq", "--filter", f"name=^/{name}$"):
             raise SystemExit(f"{name} 컨테이너가 이미 있습니다. 이전 실습을 먼저 끝내세요.")
 
+def wait_postgres():
+    for _ in range(30):
+        try:
+            result = docker("exec",POSTGRES_NAME,"pg_isready","-U",POSTGRES_USER,"-d",POSTGRES_DB,timeout=3)
+            if "accepting connections" in result:
+                return
+        except (OSError, subprocess.SubprocessError, RuntimeError):
+            pass
+        time.sleep(.2)
+    raise RuntimeError("PostgreSQL이 준비되지 않았습니다.")
+
 def prepare():
-    docker("volume","create","--label","ticket40.lab="+SESSION,VOLUME)
+    docker("network","create","--label","ticket40.lab="+SESSION,NETWORK)
+    docker("volume","create","--label","ticket40.lab="+SESSION,POSTGRES_VOLUME)
+    docker("create","--pull=never","--name",POSTGRES_NAME,"--label","ticket40.lab="+SESSION,
+        "--network",NETWORK,"-v",POSTGRES_VOLUME+":/var/lib/postgresql",
+        "-e","POSTGRES_DB="+POSTGRES_DB,"-e","POSTGRES_USER="+POSTGRES_USER,
+        "-e","POSTGRES_PASSWORD="+POSTGRES_PASSWORD,POSTGRES_IMAGE)
+    docker("start",POSTGRES_NAME)
+    wait_postgres()
     for role, name in NAMES.items():
         ids[role] = docker("create","--pull=never","--name",name,"--label","ticket40.lab="+SESSION,
-            "-v",VOLUME+":/tickets","-p","127.0.0.1::8000",
-            "-e","ROLE="+role,"-e","LAB_KEY="+KEY,IMAGE)
+            "--network",NETWORK,"-p","127.0.0.1::8000",
+            "-e","ROLE="+role,"-e","LAB_KEY="+KEY,
+            "-e","PGHOST="+POSTGRES_NAME,"-e","PGPORT=5432",
+            "-e","PGDATABASE="+POSTGRES_DB,"-e","PGUSER="+POSTGRES_USER,
+            "-e","PGPASSWORD="+POSTGRES_PASSWORD,IMAGE)
+    log(f"PostgreSQL {POSTGRES_IMAGE} · 네트워크 {NETWORK} · 저장소 {POSTGRES_VOLUME}", "ok")
 
 def cleanup():
     # 이번에 붙인 라벨로 실습용 컨테이너와 저장 공간만 찾는다.
@@ -78,8 +111,12 @@ def cleanup():
     if owned:
         docker("rm","-f",*owned)
     volumes = docker("volume","ls","-q","--filter","label=ticket40.lab="+SESSION).split()
-    if VOLUME in volumes:
-        docker("volume","rm",VOLUME)
+    if POSTGRES_VOLUME in volumes:
+        docker("volume","rm",POSTGRES_VOLUME)
+    networks = docker("network","ls","--format","{{.Name}}",
+                      "--filter","label=ticket40.lab="+SESSION).split()
+    if NETWORK in networks:
+        docker("network","rm",NETWORK)
     print("실습을 마쳤습니다. 정리한 컨테이너",len(owned),flush=True)
 
 def request(role, path="/health"):

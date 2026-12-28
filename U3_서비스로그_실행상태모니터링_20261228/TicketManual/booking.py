@@ -1,19 +1,45 @@
 """Docker 안에서 실행하는 예매 서버. Dockerfile의 CMD가 이 파일을 실행한다."""
 import json
 import os
-import sqlite3
+import time
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-DB = "/tickets/seats.db"
+import psycopg
+
 NAME = os.environ["ROLE"]
 SEATS = [str(n) for n in range(1, 11)]
 ZONES = [f"{letter}{number}" for letter in "ABCD" for number in range(1, 11)]
-with closing(sqlite3.connect(DB)) as db:
-    db.execute("""CREATE TABLE IF NOT EXISTS tickets(
-        id INTEGER PRIMARY KEY, zone TEXT, seat INTEGER, seller TEXT,
-        UNIQUE(zone, seat))""")
-    db.commit()
+
+
+def connect():
+    return psycopg.connect(
+        host=os.environ["PGHOST"],
+        port=int(os.environ.get("PGPORT", "5432")),
+        dbname=os.environ["PGDATABASE"],
+        user=os.environ["PGUSER"],
+        password=os.environ["PGPASSWORD"],
+        connect_timeout=3,
+        application_name=NAME,
+    )
+
+
+def init_schema():
+    for _ in range(30):
+        try:
+            with closing(connect()) as db:
+                with db.cursor() as cur:
+                    cur.execute("""CREATE TABLE IF NOT EXISTS tickets(
+                        id BIGSERIAL PRIMARY KEY,
+                        zone TEXT NOT NULL,
+                        seat INTEGER NOT NULL,
+                        seller TEXT NOT NULL,
+                        UNIQUE(zone, seat))""")
+                db.commit()
+            return
+        except psycopg.Error:
+            time.sleep(.2)
+    raise RuntimeError("PostgreSQL에 연결할 수 없습니다.")
 
 class Ticket(BaseHTTPRequestHandler):
     def send(self, code, body):
@@ -30,8 +56,10 @@ class Ticket(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path != "/health":
             return self.send(404, {})
-        with closing(sqlite3.connect(DB)) as db:
-            rows = db.execute("SELECT zone,seat,id,seller FROM tickets ORDER BY id").fetchall()
+        with closing(connect()) as db:
+            with db.cursor() as cur:
+                cur.execute("SELECT zone,seat,id,seller FROM tickets ORDER BY id")
+                rows = cur.fetchall()
         self.send(200, {"role": NAME, "sold": rows})
 
     def do_POST(self):
@@ -42,15 +70,25 @@ class Ticket(BaseHTTPRequestHandler):
             return self.send(400, {})
         zone, seat = parts[2], int(parts[3])
         try:
-            with closing(sqlite3.connect(DB)) as db:
-                cur = db.execute("INSERT INTO tickets(zone,seat,seller) VALUES (?,?,?)", (zone,seat,NAME))
+            with closing(connect()) as db:
+                with db.cursor() as cur:
+                    cur.execute(
+                        "INSERT INTO tickets(zone,seat,seller) VALUES (%s,%s,%s)"
+                        " ON CONFLICT (zone,seat) DO NOTHING RETURNING id",
+                        (zone, seat, NAME),
+                    )
+                    row = cur.fetchone()
                 db.commit()
-                number = cur.lastrowid
+            if row is None:
+                print("ALREADY SOLD", zone, seat, flush=True)
+                return self.send(409, {"role": NAME})
+            number = row[0]
             print("SOLD", NAME, zone, seat, "ticket", number, flush=True)
             self.send(201, {"id": number, "role": NAME})
-        except sqlite3.IntegrityError:
-            print("ALREADY SOLD", zone, seat, flush=True)
-            self.send(409, {"role": NAME})
+        except psycopg.Error as exc:
+            print("DB ERROR", str(exc), flush=True)
+            self.send(503, {"role": NAME})
 
 if __name__ == "__main__":
+    init_schema()
     ThreadingHTTPServer(("0.0.0.0", 8000), Ticket).serve_forever()
