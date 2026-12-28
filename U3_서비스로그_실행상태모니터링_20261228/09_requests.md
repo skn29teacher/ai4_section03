@@ -1,6 +1,6 @@
 # 09 | 초록불과 사용자 신고가 동시에 맞을까?
 
-[전체 지도](readme.md) · [준비](00_설치안내.md) · [실습 코드](memo_lab/09_requests.py) · [다음](10_evidence.md)
+[전체 지도](readme.md) · [준비](00_설치안내.md) · [실습 코드](09_requests.py) · [다음](10_evidence.md)
 
 ```mermaid
 flowchart LR
