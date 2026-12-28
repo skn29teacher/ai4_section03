@@ -4,9 +4,9 @@ from socket import gethostname
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
+templates = Jinja2Templates(directory=".")
 
 app = FastAPI()
-templates = Jinja2Templates(directory=".")
 
 
 def query(sql, values=()):
