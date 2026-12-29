@@ -9,7 +9,7 @@ from lab_tools import URL, api_id, compose, inspect_api, read_api
 
 
 def main():
-    """학생이 직접 고른 단계만 실행한다. up은 이미지를 자동으로 빌드하지 않는다."""
+    """직접 고른 단계만 실행한다. up은 이미지를 자동으로 빌드하지 않는다."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step", choices=["build", "up", "status", "logs", "records", "down"])
     step = parser.parse_args().step
@@ -22,7 +22,8 @@ def main():
     elif step == "up":
         # 두 서비스의 상태 검사가 모두 성공할 때까지 기다린다.
         compose("up", "-d", "--no-build", "--wait", "--wait-timeout", "100", show=True)
-        compose("exec", "-T", "api", "python", "-m", "pip", "check", show=True)
+        # 일반 사용자로 검사하므로 설치용 캐시 폴더에 쓸 필요가 없다.
+        compose("exec", "-T", "api", "python", "-m", "pip", "--no-cache-dir", "check", show=True)
         print("수령대", URL, read_api("/health"))
     elif step == "status":
         # DB 중단 중에도 앱의 실행 상태와 Docker의 검사 결과를 비교할 수 있다.
