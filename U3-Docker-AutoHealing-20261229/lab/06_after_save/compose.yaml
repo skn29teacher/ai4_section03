@@ -5,6 +5,9 @@ services:
   db:
     # PostgreSQL 공식 이미지를 내려받는다.
     image: postgres:17-alpine
+    ports:
+      # 내 PC에서 15432번으로 보낸 요청을 앱의 5432번으로 넘긴다.
+      - "127.0.0.1:15432:5432"
     environment:
       # 아래 PGPASSWORD와 같은 값이다. 내 PC에서 실습할 때만 쓴다.
       POSTGRES_PASSWORD: class
