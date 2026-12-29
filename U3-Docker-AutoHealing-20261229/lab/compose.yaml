@@ -1,0 +1,35 @@
+name: merch-class
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: concert
+      POSTGRES_USER: booth
+      POSTGRES_PASSWORD: local_demo_only
+    volumes:
+      - records:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/01.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "booth", "-d", "concert"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  api:
+    image: day54-merch:1
+    build: .
+    ports:
+      - "127.0.0.1:18701:8000"
+    environment:
+      PGHOST: db
+      PGDATABASE: concert
+      PGUSER: booth
+      PGPASSWORD: local_demo_only
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "on-failure:3"
+
+volumes:
+  records:
