@@ -1,9 +1,12 @@
 <!doctype html>
+<!-- app.py의 첫 화면이다. 직원이 티켓 번호를 입력하면 아래 JavaScript가 API로 보낸다.
+     앱 실행 번호가 달라지는지, DB를 읽지 못할 때 버튼이 잠기는지 관찰한다. -->
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>공연장 기념품 수령대</title>
 <style>
+/* 작은 화면에서는 입력란과 수령 내역이 위아래로 보인다. */
 *{box-sizing:border-box}
 body{margin:0;background:#f1f3ef;color:#162e33;font:16px/1.55 "Segoe UI","Malgun Gothic",sans-serif;letter-spacing:-.3px}
 main{width:min(1040px,93%);margin:auto}
@@ -65,11 +68,13 @@ footer{color:#556e70;font-size:14px;margin-bottom:30px}
 <script>
 const $=id=>document.getElementById(id);
 let boot='',notice='',sending=false,ready=false;
+// 정해진 시간 안에 응답이 오지 않거나 오류가 오면 아래 refresh에서 화면을 잠근다.
 async function read(path){
  const res=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(3500)});
  if(!res.ok)throw Error();
  return res.json();
 }
+// /live는 앱, /health는 DB 조회까지 확인한다. Docker 상태와 별개로 웹에서 직접 조회한다.
 async function refresh(){
  let alive=false;
  try{
@@ -94,6 +99,7 @@ async function refresh(){
  for(const id of ['lamp','message'])$(id).classList.toggle('warn',!ready);
  $('give').disabled=!ready||sending;
 }
+// 서버가 저장에 성공했다고 답해야만 입력란을 비운다. 실패한 요청을 자동으로 다시 보내지 않는다.
 $('form').onsubmit=async e=>{
  e.preventDefault();if(sending||!ready)return;
  sending=true;$('give').disabled=true;
@@ -105,6 +111,7 @@ $('form').onsubmit=async e=>{
  }catch{$('reply').textContent='저장됐는지 목록부터 확인하세요.'}
  sending=false;await refresh();$('ticket').focus();
 };
+// 직전 확인이 끝난 뒤 2초를 기다린다. 재시작 후에도 새로 고침 없이 화면이 돌아온다.
 async function loop(){await refresh();setTimeout(loop,2000)}
 loop();
 </script>
