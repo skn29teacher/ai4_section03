@@ -5,10 +5,16 @@ Compose 파일은 언제나 이 파일과 같은 폴더에서 찾는다.
 """
 import json
 import subprocess
+import sys
 import time
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
+
+# Windows에서 출력을 파일로 저장해도 한글을 UTF-8로 읽을 수 있게 한다.
+for stream in (sys.stdout, sys.stderr):
+    if not stream.isatty():
+        stream.reconfigure(encoding="utf-8")
 
 LAB = Path(__file__).resolve().parent
 URL = "http://127.0.0.1:18701"

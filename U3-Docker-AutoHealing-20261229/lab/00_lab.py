@@ -1,4 +1,4 @@
-"""수업 준비와 정리. PC에서 python 00_lab.py build, 이어서 python 00_lab.py up을 실행한다.
+"""수업 준비와 정리. PC에서 py -3.13 00_lab.py build, 이어서 py -3.13 00_lab.py up을 실행한다.
 
 build는 Dockerfile로 이미지를 만들고, up은 그 이미지와 PostgreSQL을 켠다.
 status, logs, records로 실습 도중 상태를 볼 수 있다. down은 DB 기록을 남긴다.
@@ -18,7 +18,7 @@ def main():
         # 설정이 올바른지 확인한 뒤 앱 이미지만 만든다. DB는 공식 이미지를 쓴다.
         compose("config", "-q")
         compose("build", "api", show=True)
-        print("이미지를 만들었습니다. 다음 단계는 python 00_lab.py up 입니다.")
+        print("이미지를 만들었습니다. 다음 단계는 py -3.13 00_lab.py up 입니다.")
     elif step == "up":
         # 두 서비스의 상태 검사가 모두 성공할 때까지 기다린다.
         compose("up", "-d", "--no-build", "--wait", "--wait-timeout", "100", show=True)
