@@ -1,0 +1,18 @@
+# Docker 실습 | DB와 앱이 제대로 작동하는지 확인하기
+
+```mermaid
+flowchart LR
+    PC["터미널"] -->|"GET 요청"| API["FastAPI"]
+    Docker["Docker 상태 검사"] -->|"GET 요청"| API
+    API -->|"SELECT 1"| DB["PostgreSQL"]
+```
+
+| 교시 | 오늘 할 일 | 어떻게 할까? |
+| --- | --- | --- |
+| [1교시](01_상태확인.md) | DB를 끄고 503을 확인한 뒤 DB만 다시 켠다. | 직접 `docker compose start db` 입력 |
+| [2교시](02_자동재시작.md) | 앱을 오류로 끝내고 다시 켜진 횟수를 확인한다. | Docker의 `restart` 설정 |
+| [3교시](03_오류원인찾기.md) | 입력한 번호, DB, 앱 중 어디에 문제가 생겼는지 찾는다. | HTTP 코드와 `docker compose ps -a`를 함께 본다. |
+
+1·2교시에는 `/health`를 연다. 3교시에는 `/tickets/101`을 열고 101을 0으로 바꿔 본다.
+
+[설치 안내와 처음 입력할 명령](00_설치안내.md) · [1교시 폴더](lab/01_db/) · [2교시 폴더](lab/02_panic/) · [3교시 폴더](lab/03_check/)
