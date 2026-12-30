@@ -1,0 +1,6 @@
+# 이 PC에서 저장한 배치와 가상환경을 다른 사람에게 보내지 않는다.
+builder.db
+builder.db-*
+.venv/
+__pycache__/
+.env
