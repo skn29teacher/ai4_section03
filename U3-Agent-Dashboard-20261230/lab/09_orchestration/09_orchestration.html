@@ -648,7 +648,15 @@ function showStep(item) {
     label.textContent = "받은 자료 · " + item.material + " — " + (item.input || "입력한 자료 없음");
     article.insertBefore(label,article.lastElementChild);
   }
+  if (item.original) showPlan(article, item.original);
   el("steps").append(article);
+}
+// 모델이 처음 돌려준 JSON과 각 카드가 받은 자료를 대조한다.
+function showPlan(article, original) {
+  const details = document.createElement("details");
+  details.innerHTML = "<summary>오케스트레이터의 원래 응답 보기</summary><pre></pre>";
+  details.querySelector("pre").textContent = JSON.stringify(JSON.parse(original), null, 2);
+  article.append(details);
 }
 async function post(url, body) {
   const reply = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -925,6 +933,7 @@ async function openRun(id) {
       fields[0].textContent = (run.mode==="practice"?"연습에서는 프롬프트를 모델로 보내지 않습니다.\n":"") + card.prompt;
       fields[1].textContent = step.input || "입력한 자료 없음";
       fields[2].textContent = step.output || step.error || (run.status === "중단" ? "실행이 중단됐습니다." : "답을 기다리고 있습니다.");
+      if (step.original) showPlan(article, step.original);
       box.append(article);
     }
     el("restore").disabled = running;
