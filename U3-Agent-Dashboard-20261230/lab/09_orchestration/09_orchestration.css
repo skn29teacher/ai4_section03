@@ -1,5 +1,8 @@
 /* 9교시. 연결한 카드가 일을 시작할 때 선과 카드에 같은 색을 표시한다. */
 .venue {--tone:#076f80; --tint:#dff5f9}
+/* 질문을 한 번만 입력한다. 결과 창에서 각 카드에 전달한 내용을 줄별로 읽는다. */
+#steps p {overflow-wrap:anywhere; white-space:pre-wrap; margin:7px 0; color:#3d4a6b}
+#question {min-height:72px}
 #palette {gap:8px; margin-top:14px}
 #palette .card {padding:10px 12px; gap:5px 9px}
 #palette .manager {border-color:#bbb5fa; background:#f7f6ff}
@@ -12,6 +15,7 @@
 #wires path {stroke:#9994d7; stroke-width:2.2}
 .node[data-state="선택됨"],.node[data-state="분석 중"],.node[data-state="진행 중"],#wires path[data-state="진행 중"] {--state:#206cd4}
 .node[data-state="선택 대기"] {--state:#b05000}
+.node[data-state="자료 없음"],#wires path[data-state="자료 없음"] {--state:#966007}
 .node[data-state="완료"],#wires path[data-state="완료"] {--state:#08735b}
 .node[data-state="실패"],#wires path[data-state="실패"] {--state:#b32934}
 .node[data-state="새로 생성"],#wires path[data-state="새로 생성"],#wires path[data-state="선택됨"] {--state:#8341c9}
@@ -56,7 +60,7 @@
   .tools {min-height:40px}
   #guide {padding-bottom:6px}
   .question {padding-block:7px}
-  #question {height:50px}
+  #question {height:72px}
 }
 #steps article h3, #record article h3 {overflow-wrap:anywhere}
 #listing .entry {grid-template-columns:65px minmax(0,1fr) auto}

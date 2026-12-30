@@ -65,9 +65,9 @@
       <div id="board"></div>
     </div>
     <div class="question">
-      <div class="modeRow"><label for="question">오케스트레이터에게 물어보기</label>
+      <div class="modeRow"><label for="question">예매 내역과 질문을 한 번에 입력하세요</label>
         <select id="mode" aria-label="실행 방식"><option value="practice">연습 · 무료</option><option value="openai">OpenAI · 유료</option></select></div>
-      <textarea rows="2" id="question" maxlength="6000" placeholder="예매 내역과 주차 요금을 알려줘."></textarea>
+      <textarea rows="3" id="question" maxlength="6000" placeholder="언제, 어디서 열리는 공연을 얼마에 예매했나요? 마지막에 궁금한 내용을 적어 주세요."></textarea>
       <p id="cost"></p>
     </div>
     <!-- 빈 화면에서만 예시를 불러올 수 있다. 작성하던 카드를 지우지 않는다. -->
@@ -105,7 +105,7 @@
   <form id="nameForm">
     <h2 id="saveHeading">템플릿 저장</h2>
     <label>템플릿 이름<input id="templateName" required maxlength="50" placeholder="예매 확인 문자" autocomplete="off"></label>
-    <p>카드와 연결선, 질문을 저장합니다. API 키는 저장하지 않습니다.</p>
+    <p>카드 설정과 연결선, 처음 입력한 글을 저장합니다. API 키는 저장하지 않습니다.</p>
     <p role="alert" id="saveError"></p>
     <div class="actions"><button type="button" id="cancelName">취소</button><button class="primary" id="saveName">저장</button></div>
   </form>
@@ -154,14 +154,14 @@
         </label>
       </div>
       <label>맡은 일<input id="role" maxlength="160" required></label>
-      <label id="materialRow">이 카드에 보낼 자료
+      <label id="materialRow">담당 분야
         <select id="material">
           <option value="자동">맡은 일에서 자동으로 선택</option>
-          <option value="예매">예매 번호와 장수</option>
+          <option value="예매">예매일, 번호, 공연명, 장수, 좌석</option>
           <option value="결제">결제 금액</option>
-          <option value="공연">공연 장소와 시간</option>
+          <option value="공연">공연 날짜, 시간, 장소</option>
           <option value="취소">취소 수수료</option>
-          <option value="주차">주차 요금</option>
+          <option value="주차">주차 시간과 요금</option>
           <option value="없음">자료 보내지 않기</option>
         </select>
       </label>
@@ -194,9 +194,9 @@ const el = id => document.getElementById(id);
 const board = el("board"), frame = el("frame"), editor = el("editor");
 const types = {
   manager: ["오케스트레이터", "일을 나누고 답을 모읍니다."],
-  lookup: ["예매 조회", "예매 번호와 티켓 수를 확인합니다."],
+  lookup: ["예매 조회", "예매 내역을 확인합니다."],
   writer: ["결제 내역", "결제 금액을 확인합니다."],
-  venue: ["공연 안내", "공연 장소와 시간을 안내합니다."],
+  venue: ["공연 안내", "공연 날짜와 시간, 장소를 봅니다."],
   policy: ["취소 규정", "취소 수수료를 확인합니다."],
   custom: ["새 에이전트", "맡을 일을 직접 적어 주세요."]
 };
@@ -248,6 +248,7 @@ function card(agent) {
 
 function render() {
   source = null;
+  if (!running) el("resultsBtn").hidden = true;
   board.replaceChildren();
   board.style.minWidth = Math.max(0, ...agents.map(a => a.x + 268)) + "px";
   board.style.minHeight = Math.max(0, ...agents.map(a => a.y + 136)) + "px";
@@ -261,6 +262,7 @@ function render() {
     node.style.left = agent.x + "px";
     node.style.top = agent.y + "px";
     node.append(card(agent));
+
 
     // 카드를 누르면 설정을 연다. 양쪽의 점은 선을 연결할 때만 쓴다.
     const port = document.createElement("button");
@@ -289,11 +291,11 @@ function render() {
     if (manager) drawLine(manager,agent);
   }
   const n = agents.filter(a=>a.manager_id).length;
-  tell(n ? n+"개 연결 · +로 더 연결하거나 ×로 선을 끊으세요. 선택한 카드에만 지시와 자료를 보냅니다."
+  tell(n ? n+"개 연결 · 오케스트레이터가 질문에 맞는 카드를 골라 필요한 내용만 보냅니다."
          : "오케스트레이터의 +를 누르고 일을 맡길 카드를 누르세요.");
   el("cost").textContent = el("mode").value==="practice" ?
-    "연습에서는 예매, 결제, 공연 시간, 취소, 주차를 묻는 말과 카드의 ‘맡은 일’을 비교합니다." :
-    "질문 분석과 카드별 작업, 답변 정리에 사용료가 듭니다. 실제 개인정보는 입력하지 마세요.";
+    "연습에서는 예매 한 건을 다룹니다. 내역을 적고 마지막 문장에 질문을 쓰세요." :
+    "질문 분석과 자료가 있는 카드에만 사용료가 듭니다. 실제 개인정보는 입력하지 마세요.";
   el("empty").hidden = agents.length > 0;
   el("count").textContent = agents.length + "개";
   el("undo").disabled = !past.length;
@@ -404,9 +406,9 @@ el("prompt").oninput = () => {
 };
 el("sample").onclick = () => {
   if (el("prompt").value.trim() && !confirm("작성한 프롬프트를 예시로 바꿀까요?")) return;
-  el("prompt").value = el("role").value.trim() +
-    "\n질문과 함께 받은 자료에서 확인한 내용만 한국어로 두 문장 안에 답하세요." +
-    "\n자료가 부족하면 추측하지 말고 어떤 정보가 필요한지 물어보세요.";
+  el("prompt").value = el("role").value.trim() + (el("materialRow").hidden
+    ? "\n처음 받은 글에서 질문에 필요한 정보를 찾고, 연결된 카드 중 누구에게 맡길지 정하세요."
+    : "\n오케스트레이터가 보낸 내용에서 질문에 맞는 줄만 골라 주세요.");
   el("prompt").oninput();
   el("prompt").focus();
 };
@@ -458,7 +460,8 @@ function sampleTemplate(key) {
   });
   const parking = key==="parking";
   return {example:true,name:parking?"주차 문의":"예매 상담",agents:[manager,...cards],
-          text:parking?"결제 금액과 주차 요금을 알려줘.":"내 예매 내역과 결제 금액을 알려줘."};
+          text:parking?"공연 표를 84,000원에 결제했어. 주차는 2시간에 2,000원이야.\n결제 금액과 주차 요금을 알려줘.":
+          "5월 2일에 ‘여름밤’ 공연 2장을 84,000원에 예매했어. 공연은 6월 15일 오후 7시 달빛홀에서 열려.\n예매 내역과 결제 금액, 공연 날짜와 시간, 장소를 알려줘."};
 }
 el("example").onclick = () => openBoard(sampleTemplate("ticket"));
 
@@ -480,8 +483,8 @@ el("form").onsubmit = async event => {
   const model = el("model").value, prompt = el("prompt").value.trim();
   const key = el("key").value.trim();
   if (!name || !role) return alert("이름과 맡은 일을 모두 적어 주세요.");
-  if (key && [name, role, prompt].some(text => text.includes(key))) {
-    return alert("이름, 맡은 일, 프롬프트에 키를 넣지 마세요.");
+  if (key && [name, role, prompt, el("question").value].some(text => text.includes(key))) {
+    return alert("API 키는 키 입력칸에만 넣으세요.");
   }
   const material = el("material").value;
   const items = agents.map(a => a.id === selected.id ? {...a, name, role, model, prompt, material} : a);
@@ -629,6 +632,7 @@ function mark(id, status) {
 }
 function showStep(item) {
   mark(item.id,item.status);
+  if (item.material && !item.input && item.status==="완료") mark(item.id,"자료 없음");
   if (item.status === "진행 중") {
     tell(item.name + " · " + item.task);
     return;
@@ -641,7 +645,7 @@ function showStep(item) {
   article.children[2].textContent = item.output || item.error;
   if (item.material) {
     const label = document.createElement("p");
-    label.textContent = "받은 자료 · " + item.material + " — " + item.input;
+    label.textContent = "받은 자료 · " + item.material + " — " + (item.input || "입력한 자료 없음");
     article.insertBefore(label,article.lastElementChild);
   }
   el("steps").append(article);
@@ -656,7 +660,7 @@ el("run").onclick = async () => {
   const manager = agents.find(a => a.kind === "manager");
   if (!manager) return tell("왼쪽에서 오케스트레이터를 끌어다 놓으세요.");
   if (!el("question").value.trim()) return el("question").focus();
-  if (el("mode").value === "openai" && !confirm("OpenAI로 질문을 분석합니다. 취소해도 분석 비용은 들 수 있습니다. 선택된 카드와 최종 답변에도 사용료가 듭니다. 진행할까요?")) return;
+  if (el("mode").value === "openai" && !confirm("질문 분석과 자료가 있는 카드의 답변에 OpenAI 사용료가 듭니다. 진행할까요?")) return;
   render();
   lock(true);
   el("steps").replaceChildren();
@@ -683,7 +687,7 @@ el("run").onclick = async () => {
     }
     const full = agents.length+waiting.missing.length > 24;
     el("capacity").textContent = full ? "카드가 24개를 넘습니다. 취소하고 빈자리를 만들어 주세요." :
-      "새 카드를 연결합니다. 외부 검색은 할 수 없습니다." +
+      "새 카드도 처음 보낸 글에서 담당하는 내용만 받습니다. 외부 검색은 하지 않습니다." +
       (el("mode").value==="openai" ? " 공통 키가 없으면 이번 실행에 한해 새 카드도 오케스트레이터의 키를 씁니다." : "");
     el("create").disabled = full;
     choice.showModal();
@@ -766,7 +770,19 @@ function updateName() {
   el("current").title = el("current").textContent;
   el("state").textContent = changed() ? "편집 중" : "임시 저장됨";
 }
-el("question").oninput = updateName;
+// 입력한 글이 달라지면 이전 실행 결과를 지금 답변처럼 표시하지 않는다.
+function clearResults() {
+  if (el("resultsBtn").hidden && !board.querySelector("[data-state]")) return;
+  el("resultsBtn").hidden = true;
+  for (const node of board.querySelectorAll(".node[data-state]")) {
+    node.removeAttribute("data-state");
+    const a = agents.find(a=>a.id===node.dataset.id);
+    node.querySelector(".info").textContent = a.kind==="manager" || a.manager_id ? "대기" : "연결 안 됨";
+  }
+  for (const line of board.querySelectorAll("path")) line.removeAttribute("data-state");
+  tell("입력한 자료와 질문을 확인하고 실행하세요.");
+}
+el("question").oninput = () => {clearResults(); updateName();};
 
 async function read(url) {
   const reply = await fetch(url, {cache:"no-store"});
@@ -795,7 +811,7 @@ function openBoard(item) {
   past.length = 0;
   frame.scrollTo(0,0);
   render();
-  if (agents.length) tell("불러왔습니다. 카드의 ‘맡은 일’을 확인하고 질문을 입력하세요.");
+  if (agents.length) tell("불러왔습니다. 아래 예매 내역과 질문을 확인한 뒤 실행하세요.");
   return true;
 }
 
@@ -907,7 +923,7 @@ async function openRun(id) {
         (step.step === run.steps.length && run.status === "완료" ? "최종 답변" : "답변");
       const fields = article.querySelectorAll("pre");
       fields[0].textContent = (run.mode==="practice"?"연습에서는 프롬프트를 모델로 보내지 않습니다.\n":"") + card.prompt;
-      fields[1].textContent = step.input;
+      fields[1].textContent = step.input || "입력한 자료 없음";
       fields[2].textContent = step.output || step.error || (run.status === "중단" ? "실행이 중단됐습니다." : "답을 기다리고 있습니다.");
       box.append(article);
     }
