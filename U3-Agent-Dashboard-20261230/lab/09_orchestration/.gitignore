@@ -1,0 +1,6 @@
+# 가상환경과 API 키, 질문과 답변이 들어 있는 DB는 공유하지 않는다.
+.env
+.venv/
+__pycache__/
+orchestration.db
+orchestration.db-*
