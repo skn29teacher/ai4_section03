@@ -1,0 +1,6 @@
+# 입력한 키, 개인 배치와 가상환경을 공유하지 않는다.
+.env
+.venv/
+__pycache__/
+workflow.db
+workflow.db-*
