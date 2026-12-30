@@ -23,6 +23,4 @@ U3-Agent-Dashboard-20261230/*.md
 !U3-Agent-Dashboard-20261230/05_에이전트_편집기.md
 !U3-Agent-Dashboard-20261230/06_모델과_프롬프트_설정.md
 !U3-Agent-Dashboard-20261230/07_에이전트_연결과_실행.md
-
-
-U3-Agent-Dashboard-20261230/lab/08_templates
+!U3-Agent-Dashboard-20261230/08_템플릿과_실행_이력.md

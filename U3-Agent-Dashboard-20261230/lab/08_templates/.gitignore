@@ -1,0 +1,6 @@
+# Git에 API 키와 개인별 실행 이력, 가상환경을 올리지 않는다.
+.env
+.venv/
+__pycache__/
+templates.db
+templates.db-*
