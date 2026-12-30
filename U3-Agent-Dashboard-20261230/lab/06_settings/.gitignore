@@ -1,0 +1,6 @@
+# 각 PC의 편집 내용과 개인 설정은 배포하지 않는다.
+settings.db
+settings.db-*
+.venv/
+__pycache__/
+.env
