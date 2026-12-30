@@ -1,0 +1,6 @@
+# 키, 질문과 답변이 담긴 DB, 이 PC에서 만든 가상환경은 공유하지 않는다.
+.env
+.venv/
+__pycache__/
+history.db
+history.db-*

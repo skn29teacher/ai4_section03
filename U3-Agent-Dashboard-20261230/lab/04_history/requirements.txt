@@ -1,0 +1,2 @@
+# 4교시는 2교시 패키지와 Python에 들어 있는 sqlite3를 쓴다.
+-r ../02_agent/requirements.txt
