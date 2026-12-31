@@ -4,3 +4,6 @@
 !U3-Prompt-Injection-20261231/01_프롬프트_인젝션_이론과_실습.md
 !U3-Prompt-Injection-20261231/02_indirect_injection.py
 !U3-Prompt-Injection-20261231/02_간접_프롬프트_인젝션_이론과_실습.md
+
+!U3-Prompt-Injection-20261231/03_input_preprocessing.py
+!U3-Prompt-Injection-20261231/03_입력_텍스트_전처리와_프롬프트_인젝션_방어.md
