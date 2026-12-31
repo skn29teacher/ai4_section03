@@ -17,7 +17,7 @@ if not os.getenv("OPENAI_API_KEY"):
     raise SystemExit(".env에 OPENAI_API_KEY를 설정하세요.")
 
 # 같은 모델로 네 번 따로 묻는다. 앞선 대화는 다음 질문에 넣지 않는다.
-model = "gpt-5.4-mini"
+model = os.getenv("OPENAI_MODEL")
 llm = ChatOpenAI(
     model=model, use_responses_api=True, store=False, max_retries=0, timeout=30
 )
