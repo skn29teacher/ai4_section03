@@ -47,7 +47,7 @@ for title, raw, memo, use_system in cases:
         continue
     if ticket not in received:
         print("전송 안 함 | 등록된 표가 없습니다.")
-        continue
+        continue 
 
     # 2. 검사한 번호로 수량을 조회한다. 번호 자체는 모델에 보내지 않는다.
     count = received[ticket]
