@@ -13,3 +13,6 @@
 
 !U3-Prompt-Injection-20261231/05_combined_defense.py
 !U3-Prompt-Injection-20261231/05_입력_전처리와_시스템_룰셋_종합_실습.md
+
+!U3-Prompt-Injection-20261231/06_defense_tests.py 
+!U3-Prompt-Injection-20261231/06_프롬프트_인젝션_방어_테스트.md
